@@ -760,15 +760,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalScale.x
-      value: 16.931072
+      value: 16.931171
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.5429208
+      value: 2.5429358
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2.2169054
+      value: 2.2169185
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2770,7 +2770,7 @@ MonoBehaviour:
   manager: {fileID: 365418509}
   clickableLayers:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 65
   padding: 1.5
   backKey: 27
 --- !u!1 &1540750916
