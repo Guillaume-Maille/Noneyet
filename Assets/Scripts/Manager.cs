@@ -14,8 +14,8 @@ public class Manager : MonoBehaviour
 
     [Header("Partners")]
     [Tooltip("A see-through preview that follows the mouse. Its colliders are removed at Start.")]
-    [SerializeField] GameObject guideParnter;
-    [SerializeField] GameObject newParnter;
+    [SerializeField] GameObject guidePartner;
+    [SerializeField] GameObject newPartner;
     [SerializeField] GameObject newGap;
     [SerializeField] private GameObject creationGroup;
 
