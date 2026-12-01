@@ -4,6 +4,8 @@ using UnityEngine;
 // spaceship ("home"). Other scripts can call FocusOn() to glide over to an
 // object and zoom in, and ReturnHome() to glide back.
 //
+// Orbit (Z/X) and scroll zoom are off while GameState is InDialogue.
+//
 // [ExecuteAlways] makes it also run outside Play mode, so the Scene and Game
 // views show the isometric angle, projection and zoom while you edit.
 [ExecuteAlways]
@@ -125,7 +127,9 @@ public class IsometricCamera : MonoBehaviour
             targetZoom = radius * padding / Mathf.Sin(halfFov);
         }
 
-        targetZoom = Mathf.Max(targetZoom, minZoom);
+        // Clicking something should zoom IN: never go further out than the home view.
+        // (A huge object, like a ground plane, would otherwise send the camera flying away.)
+        targetZoom = Mathf.Clamp(targetZoom, minZoom, homeZoom);
     }
 
     // Glide back to the ship at the starting zoom.
@@ -144,19 +148,8 @@ public class IsometricCamera : MonoBehaviour
             return;
         }
 
-        // Orbit (Z/X aren't used elsewhere in the project)
-        if (Input.GetKey(KeyCode.Z)) yaw += rotateSpeed * Time.deltaTime;
-        if (Input.GetKey(KeyCode.X)) yaw -= rotateSpeed * Time.deltaTime;
-
-        // Scroll still works while focused: it adjusts the target, and the smoothing does the rest.
-        float scroll = Input.mouseScrollDelta.y;
-        if (scroll != 0f)
-        {
-            float step = useOrthographic ? zoomSpeed * 0.1f : zoomSpeed;
-            // Scale the step with the current zoom so it feels the same close up and far away.
-            step *= targetZoom / homeZoom;
-            targetZoom = Mathf.Max(minZoom, targetZoom - scroll * step);
-        }
+        // The player can orbit and zoom while exploring or placing, but not mid-conversation.
+        if (!GameState.Is(GameMode.InDialogue)) HandleControls();
 
         // If the object we were focused on got deleted, go home.
         if (hasFocus && focusObject == null) ReturnHome();
@@ -183,5 +176,22 @@ public class IsometricCamera : MonoBehaviour
         Quaternion angle = Quaternion.Euler(pitch, yaw, 0f);
         transform.rotation = angle;     // same as LookAt(focusPoint), since we sit on that line
         transform.position = focusPoint - angle * Vector3.forward * camDistance;
+    }
+
+    private void HandleControls()
+    {
+        // Orbit (Z/X aren't used elsewhere in the project)
+        if (Input.GetKey(KeyCode.Z)) yaw += rotateSpeed * Time.deltaTime;
+        if (Input.GetKey(KeyCode.X)) yaw -= rotateSpeed * Time.deltaTime;
+
+        // Scroll still works while focused: it adjusts the target, and the smoothing does the rest.
+        float scroll = Input.mouseScrollDelta.y;
+        if (scroll != 0f)
+        {
+            float step = useOrthographic ? zoomSpeed * 0.1f : zoomSpeed;
+            // Scale the step with the current zoom so it feels the same close up and far away.
+            step *= targetZoom / homeZoom;
+            targetZoom = Mathf.Max(minZoom, targetZoom - scroll * step);
+        }
     }
 }

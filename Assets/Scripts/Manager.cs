@@ -1,12 +1,19 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+// Places planets, gaps and asteroids where the mouse points on the placement plane.
+// MousePosition.cs has been merged into this script: both guides (planet and asteroid)
+// are now plain previews that this script aims and moves, using one raycast.
+//
+// While placing, the game is in GameMode.Placing, so ClickToZoom leaves the mouse alone.
+// If a conversation starts while placing, placing is cancelled.
 public class Manager : MonoBehaviour
 {
-    // What the player is placing right now.
+    // What the player is placing. Only used while GameState is Placing.
     private enum PlacingMode { None, Planet, Asteroid }
 
     [Header("Planets")]
+    [Tooltip("A see-through preview that follows the mouse. Its colliders are removed at Start.")]
     [SerializeField] GameObject guidePlanet;
     [SerializeField] GameObject newPlanet;
     [SerializeField] GameObject newGap;
@@ -15,7 +22,7 @@ public class Manager : MonoBehaviour
     [Header("Asteroids")]
     [Tooltip("One is picked at random each time. Give each a collider if you want click-to-zoom on it.")]
     [SerializeField] private GameObject[] asteroidPrefabs;
-    [Tooltip("A see-through preview that follows the mouse. Must NOT have a collider.")]
+    [Tooltip("A see-through preview that follows the mouse. Its colliders are removed at Start.")]
     [SerializeField] private GameObject guideAsteroid;
     [Tooltip("Optional: an empty object to put spawned asteroids under, to keep the Hierarchy tidy.")]
     [SerializeField] private Transform asteroidParent;
@@ -28,9 +35,9 @@ public class Manager : MonoBehaviour
     [Tooltip("Hold this while clicking to keep placing more asteroids.")]
     [SerializeField] private KeyCode keepPlacingKey = KeyCode.LeftShift;
 
-    [Header("Mouse aiming for asteroids")]
+    [Header("Mouse aiming")]
     [SerializeField] private Camera cam;
-    [Tooltip("The same layer your placement plane is on (the one MousePosition uses).")]
+    [Tooltip("The layer your placement plane is on. Planets and asteroids are both aimed at it.")]
     [SerializeField] private LayerMask placementLayer;
 
     [Header("Placed objects")]
@@ -41,22 +48,26 @@ public class Manager : MonoBehaviour
     private int placedLayer = -1;
 
     private PlacingMode mode = PlacingMode.None;
-    private MousePosition mousePositionScript;
-    private Vector3 position;
 
-    private Vector3 asteroidPlacement;
-    private bool hasAsteroidPlacement;
+    // Where the mouse points right now (on the plane, and pulled into the ring for asteroids).
+    private Vector3 placementPoint;
+    private bool hasPlacement;
 
-    // Other scripts (like ClickToZoom) check this to leave clicks alone while placing.
+    // Still here so older code keeps working. Same as GameState.Is(GameMode.Placing).
     public bool IsPlacing => mode != PlacingMode.None;
 
     void Start()
     {
-        mousePositionScript = guidePlanet.GetComponent<MousePosition>();
         if (cam == null) cam = Camera.main;
 
-        SetUpAsteroidAiming();
-        SetUpGuideAsteroid();
+        if (placementLayer.value == 0)
+        {
+            Debug.LogWarning("Manager: Placement Layer is set to Nothing, so nothing can be placed. " +
+                             "Set it to your placement plane's layer (it used to come from MousePosition, which is merged in now).", this);
+        }
+
+        guidePlanet = SetUpGuide(guidePlanet, "Guide Planet");
+        guideAsteroid = SetUpGuide(guideAsteroid, "Guide Asteroid");
 
         if (!string.IsNullOrEmpty(placedLayerName))
         {
@@ -67,6 +78,17 @@ public class Manager : MonoBehaviour
         }
     }
 
+    void OnEnable()  { GameState.Changed += OnGameModeChanged; }
+    void OnDisable() { GameState.Changed -= OnGameModeChanged; }
+
+    // If something else takes over (e.g. a conversation starts), stop placing.
+    private void OnGameModeChanged(GameMode from, GameMode to)
+    {
+        if (to != GameMode.Placing && mode != PlacingMode.None) ClearPlacing();
+    }
+
+    // ---------------- Public (buttons, other scripts) ----------------
+
     public void CloseCreateMenu()
     {
         creationGroup.SetActive(false);
@@ -75,10 +97,7 @@ public class Manager : MonoBehaviour
     // Starts planet placement (C key, or a button).
     public void PlacePlanet()
     {
-        StopPlacing();
-        creationGroup.SetActive(false);
-        guidePlanet.SetActive(true);
-        mode = PlacingMode.Planet;
+        BeginPlacing(PlacingMode.Planet);
     }
 
     // Starts asteroid placement. Hook this to your UI Button's OnClick.
@@ -90,32 +109,46 @@ public class Manager : MonoBehaviour
             return;
         }
 
-        StopPlacing();
-        creationGroup.SetActive(false);
-        mode = PlacingMode.Asteroid;
-        hasAsteroidPlacement = false;
+        BeginPlacing(PlacingMode.Asteroid);
     }
 
-    // Cancels whatever is being placed and hides the previews.
+    // Cancels whatever is being placed, hides the previews and goes back to Exploring.
     public void StopPlacing()
     {
-        mode = PlacingMode.None;
-        hasAsteroidPlacement = false;
-        guidePlanet.SetActive(false);
-        if (guideAsteroid != null) guideAsteroid.SetActive(false);
+        ClearPlacing();
+        if (GameState.Is(GameMode.Placing)) GameState.Set(GameMode.Exploring);
     }
+
+    // ---------------- State machine ----------------
 
     void Update()
     {
-        // Ignore input while someone is talking.
-        if (DialogueManager.IsDialogueOpen) return;
+        switch (GameState.Mode)
+        {
+            case GameMode.Exploring: UpdateExploring(); break;
+            case GameMode.Placing:   UpdatePlacing();   break;
+            // InDialogue: the conversation owns the input, so do nothing.
+        }
+    }
 
+    private void UpdateExploring()
+    {
         if (Input.GetKeyDown(KeyCode.C))
         {
             PlacePlanet();
+            return;
         }
 
-        // Right-click closes the menu and cancels any placing.
+        // Right-click closes the menu.
+        if (Input.GetKeyDown(KeyCode.Mouse1)) creationGroup.SetActive(false);
+    }
+
+    private void UpdatePlacing()
+    {
+        // C switches to planets, even while placing asteroids.
+        if (Input.GetKeyDown(KeyCode.C) && mode != PlacingMode.Planet) PlacePlanet();
+
+        // Right-click closes the menu and cancels placing.
         if (Input.GetKeyDown(KeyCode.Mouse1))
         {
             creationGroup.SetActive(false);
@@ -123,72 +156,72 @@ public class Manager : MonoBehaviour
             return;
         }
 
-        // Escape cancels asteroid placing too.
-        if (mode == PlacingMode.Asteroid && Input.GetKeyDown(KeyCode.Escape))
+        // Escape cancels placing (planets and asteroids).
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
             StopPlacing();
             return;
         }
 
+        UpdateAim();
+
         if (mode == PlacingMode.Planet) UpdatePlanetPlacing();
         else if (mode == PlacingMode.Asteroid) UpdateAsteroidPlacing();
     }
 
-    // ---------------- Planets (same behaviour as before) ----------------
-
-    private void UpdatePlanetPlacing()
+    private void BeginPlacing(PlacingMode newMode)
     {
-        if (Input.GetKeyDown(KeyCode.Mouse0) && !PointerOverUI())
-        {
-            PlaceAtMouse(newPlanet);
-        }
-        else if (Input.GetKeyDown(KeyCode.Q))
-        {
-            PlaceAtMouse(newGap);
-        }
+        // No placing in the middle of a conversation.
+        if (GameState.Is(GameMode.InDialogue)) return;
+
+        ClearPlacing();
+        creationGroup.SetActive(false);
+        mode = newMode;
+        GameState.Set(GameMode.Placing);
     }
 
-    private void PlaceAtMouse(GameObject prefab)
+    // Resets placing without touching GameState (used on exit and before switching type).
+    private void ClearPlacing()
     {
-        position = mousePositionScript.planetPlacement;
-        GameObject placed = Instantiate(prefab, position, Quaternion.identity);
-        SetPlacedLayer(placed);
-
-        creationGroup.SetActive(true);
-        StopPlacing();
+        mode = PlacingMode.None;
+        hasPlacement = false;
+        if (guidePlanet != null) guidePlanet.SetActive(false);
+        if (guideAsteroid != null) guideAsteroid.SetActive(false);
     }
 
-    // ---------------- Asteroids ----------------
+    // ---------------- Aiming (was MousePosition.cs) ----------------
 
-    private void UpdateAsteroidPlacing()
+    // One raycast for both kinds: find where the mouse points on the placement plane,
+    // pull it into the ring for asteroids, and move the matching guide there.
+    private void UpdateAim()
     {
-        UpdateAsteroidAim();
+        GameObject guide = mode == PlacingMode.Planet ? guidePlanet : guideAsteroid;
 
-        if (Input.GetKeyDown(KeyCode.Mouse0) && hasAsteroidPlacement && !PointerOverUI())
-        {
-            SpawnAsteroid();
-
-            // Holding Shift keeps placing; otherwise we're done.
-            if (!Input.GetKey(keepPlacingKey)) StopPlacing();
-        }
-    }
-
-    // Find where the mouse points on the placement plane, then pull that point into the ring.
-    private void UpdateAsteroidAim()
-    {
         Ray ray = cam.ScreenPointToRay(Input.mousePosition);
-
         if (!Physics.Raycast(ray, out RaycastHit hit, float.MaxValue, placementLayer))
         {
-            hasAsteroidPlacement = false;
-            if (guideAsteroid != null) guideAsteroid.SetActive(false);
+            hasPlacement = false;
+            if (guide != null) guide.SetActive(false);
             return;
         }
 
+        placementPoint = mode == PlacingMode.Asteroid ? ClampToRing(hit.point) : hit.point;
+        hasPlacement = true;
+
+        if (guide != null)
+        {
+            guide.SetActive(true);
+            guide.transform.position = placementPoint;
+        }
+    }
+
+    // Keeps the flat (horizontal) distance from the centre between min and max radius,
+    // and keeps the plane's height.
+    private Vector3 ClampToRing(Vector3 point)
+    {
         Vector3 c = centre != null ? centre.position : Vector3.zero;
 
-        // Use the flat (horizontal) distance from the centre, and keep the plane's height.
-        Vector3 offset = hit.point - c;
+        Vector3 offset = point - c;
         float height = offset.y;
         offset.y = 0f;
 
@@ -199,13 +232,44 @@ public class Manager : MonoBehaviour
             offset = offset / distance * Mathf.Clamp(distance, minRadius, maxRadius);
 
         offset.y = height;
-        asteroidPlacement = c + offset;
-        hasAsteroidPlacement = true;
+        return c + offset;
+    }
 
-        if (guideAsteroid != null)
+    // ---------------- Planets ----------------
+
+    private void UpdatePlanetPlacing()
+    {
+        if (!hasPlacement) return;
+
+        if (Input.GetKeyDown(KeyCode.Mouse0) && !PointerOverUI())
         {
-            guideAsteroid.SetActive(true);
-            guideAsteroid.transform.position = asteroidPlacement;
+            PlaceAndFinish(newPlanet);
+        }
+        else if (Input.GetKeyDown(KeyCode.Q))
+        {
+            PlaceAndFinish(newGap);
+        }
+    }
+
+    private void PlaceAndFinish(GameObject prefab)
+    {
+        GameObject placed = Instantiate(prefab, placementPoint, Quaternion.identity);
+        SetPlacedLayer(placed);
+
+        creationGroup.SetActive(true);
+        StopPlacing();
+    }
+
+    // ---------------- Asteroids ----------------
+
+    private void UpdateAsteroidPlacing()
+    {
+        if (Input.GetKeyDown(KeyCode.Mouse0) && hasPlacement && !PointerOverUI())
+        {
+            SpawnAsteroid();
+
+            // Holding Shift keeps placing; otherwise we're done.
+            if (!Input.GetKey(keepPlacingKey)) StopPlacing();
         }
     }
 
@@ -215,66 +279,51 @@ public class Manager : MonoBehaviour
         if (prefab == null) return;
 
         Quaternion rotation = randomRotation ? Random.rotation : Quaternion.identity;
-        GameObject asteroid = Instantiate(prefab, asteroidPlacement, rotation, asteroidParent);
+        GameObject asteroid = Instantiate(prefab, placementPoint, rotation, asteroidParent);
         asteroid.transform.localScale *= Random.Range(scaleRange.x, scaleRange.y);
         SetPlacedLayer(asteroid);
-        creationGroup.SetActive(true);
     }
 
-    // ---------------- Setup checks ----------------
+    // ---------------- Setup ----------------
 
-    // The guide only shows when the mouse ray hits the placement plane,
-    // so make sure we actually have a placement layer to aim at.
-    private void SetUpAsteroidAiming()
+    // Makes a guide safe to use as a preview. Returns the object to use
+    // (a scene copy, if a prefab from the Project window was dragged in).
+    private GameObject SetUpGuide(GameObject guide, string label)
     {
-        if (placementLayer.value == 0 && mousePositionScript != null)
+        if (guide == null)
         {
-            // Nothing picked: use the same layer the planet guide already uses.
-            placementLayer = mousePositionScript.PlacementMask;
+            Debug.LogWarning($"Manager: no {label} assigned. Placing still works, but there's no preview.", this);
+            return null;
         }
 
-        if (placementLayer.value == 0)
+        // A prefab from the Project window isn't in the scene, so turning it on shows nothing.
+        // Make a copy in the scene to use instead.
+        if (!guide.scene.IsValid())
         {
-            Debug.LogWarning("Manager: Placement Layer is set to Nothing, so the asteroid guide can't find the plane " +
-                             "and asteroids can't be placed. Set it to your placement plane's layer.", this);
-        }
-    }
-
-    private void SetUpGuideAsteroid()
-    {
-        if (guideAsteroid == null)
-        {
-            Debug.LogWarning("Manager: no Guide Asteroid assigned. Asteroids can still be placed, but there's no preview.", this);
-            return;
-        }
-
-        // If a prefab from the Project window was dragged in (not an object in the scene),
-        // turning it on does nothing visible. Make a copy in the scene to use instead.
-        if (!guideAsteroid.scene.IsValid())
-        {
-            guideAsteroid = Instantiate(guideAsteroid);
-            guideAsteroid.name = "Guide Asteroid (copy)";
+            guide = Instantiate(guide);
+            guide.name = label + " (copy)";
         }
 
         // The preview mustn't block the mouse ray or be clickable, so remove its colliders
         // and put it on the built-in Ignore Raycast layer.
-        foreach (Collider col in guideAsteroid.GetComponentsInChildren<Collider>(true))
+        foreach (Collider col in guide.GetComponentsInChildren<Collider>(true))
             Destroy(col);
 
         int ignoreRaycast = LayerMask.NameToLayer("Ignore Raycast");
-        foreach (Transform t in guideAsteroid.GetComponentsInChildren<Transform>(true))
+        foreach (Transform t in guide.GetComponentsInChildren<Transform>(true))
             t.gameObject.layer = ignoreRaycast;
 
-        // A guide that sits under an inactive parent can never show up.
-        Transform parent = guideAsteroid.transform.parent;
+        // A guide under an inactive parent can never show up.
+        Transform parent = guide.transform.parent;
         if (parent != null && !parent.gameObject.activeInHierarchy)
         {
-            Debug.LogWarning($"Manager: the Guide Asteroid is inside '{parent.name}', which is turned off, " +
+            Debug.LogWarning($"Manager: the {label} is inside '{parent.name}', which is turned off, " +
                              "so it can't show. Moving it out to the top of the Hierarchy.", this);
-            guideAsteroid.transform.SetParent(null, true);
+            guide.transform.SetParent(null, true);
         }
 
-        guideAsteroid.SetActive(false);
+        guide.SetActive(false);
+        return guide;
     }
 
     // ---------------- Helpers ----------------
