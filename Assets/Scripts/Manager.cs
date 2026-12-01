@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Places planets, gaps and asteroids where the mouse points on the placement plane.
-// MousePosition.cs has been merged into this script: both guides (planet and asteroid)
+// Places partners, gaps and asteroids where the mouse points on the placement plane.
+// MousePosition.cs has been merged into this script: both guides (partner and asteroid)
 // are now plain previews that this script aims and moves, using one raycast.
 //
 // While placing, the game is in GameMode.Placing, so ClickToZoom leaves the mouse alone.
@@ -10,12 +10,12 @@ using UnityEngine.EventSystems;
 public class Manager : MonoBehaviour
 {
     // What the player is placing. Only used while GameState is Placing.
-    private enum PlacingMode { None, Planet, Asteroid }
+    private enum PlacingMode { None, Partner, Asteroid }
 
-    [Header("Planets")]
+    [Header("Partners")]
     [Tooltip("A see-through preview that follows the mouse. Its colliders are removed at Start.")]
-    [SerializeField] GameObject guidePlanet;
-    [SerializeField] GameObject newPlanet;
+    [SerializeField] GameObject guideParnter;
+    [SerializeField] GameObject newParnter;
     [SerializeField] GameObject newGap;
     [SerializeField] private GameObject creationGroup;
 
@@ -37,11 +37,11 @@ public class Manager : MonoBehaviour
 
     [Header("Mouse aiming")]
     [SerializeField] private Camera cam;
-    [Tooltip("The layer your placement plane is on. Planets and asteroids are both aimed at it.")]
+    [Tooltip("The layer your placement plane is on. Partners and asteroids are both aimed at it.")]
     [SerializeField] private LayerMask placementLayer;
 
     [Header("Placed objects")]
-    [Tooltip("Everything this script places (planets, gaps, asteroids) is put on this layer, " +
+    [Tooltip("Everything this script places (Partners, gaps, asteroids) is put on this layer, " +
              "so ClickToZoom can find them. Must match a layer in Tags & Layers. Leave empty to keep the prefab's own layer.")]
     [SerializeField] private string placedLayerName = "Zoomable";
 
@@ -66,7 +66,7 @@ public class Manager : MonoBehaviour
                              "Set it to your placement plane's layer (it used to come from MousePosition, which is merged in now).", this);
         }
 
-        guidePlanet = SetUpGuide(guidePlanet, "Guide Planet");
+        guidePartner = SetUpGuide(guidePartner, "Guide Partner");
         guideAsteroid = SetUpGuide(guideAsteroid, "Guide Asteroid");
 
         if (!string.IsNullOrEmpty(placedLayerName))
@@ -94,10 +94,10 @@ public class Manager : MonoBehaviour
         creationGroup.SetActive(false);
     }
 
-    // Starts planet placement (C key, or a button).
-    public void PlacePlanet()
+    // Starts Partner placement (C key, or a button).
+    public void PlacePartner()
     {
-        BeginPlacing(PlacingMode.Planet);
+        BeginPlacing(PlacingMode.Partner);
     }
 
     // Starts asteroid placement. Hook this to your UI Button's OnClick.
@@ -135,7 +135,7 @@ public class Manager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.C))
         {
-            PlacePlanet();
+            PlacePartner();
             return;
         }
 
@@ -145,8 +145,8 @@ public class Manager : MonoBehaviour
 
     private void UpdatePlacing()
     {
-        // C switches to planets, even while placing asteroids.
-        if (Input.GetKeyDown(KeyCode.C) && mode != PlacingMode.Planet) PlacePlanet();
+        // C switches to Partners, even while placing asteroids.
+        if (Input.GetKeyDown(KeyCode.C) && mode != PlacingMode.Partner) PlacePartner();
 
         // Right-click closes the menu and cancels placing.
         if (Input.GetKeyDown(KeyCode.Mouse1))
@@ -156,7 +156,7 @@ public class Manager : MonoBehaviour
             return;
         }
 
-        // Escape cancels placing (planets and asteroids).
+        // Escape cancels placing (Partners and asteroids).
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             StopPlacing();
@@ -165,7 +165,7 @@ public class Manager : MonoBehaviour
 
         UpdateAim();
 
-        if (mode == PlacingMode.Planet) UpdatePlanetPlacing();
+        if (mode == PlacingMode.Partner) UpdatePartnerPlacing();
         else if (mode == PlacingMode.Asteroid) UpdateAsteroidPlacing();
     }
 
@@ -185,7 +185,7 @@ public class Manager : MonoBehaviour
     {
         mode = PlacingMode.None;
         hasPlacement = false;
-        if (guidePlanet != null) guidePlanet.SetActive(false);
+        if (guidePartner != null) guidePartner.SetActive(false);
         if (guideAsteroid != null) guideAsteroid.SetActive(false);
     }
 
@@ -195,7 +195,7 @@ public class Manager : MonoBehaviour
     // pull it into the ring for asteroids, and move the matching guide there.
     private void UpdateAim()
     {
-        GameObject guide = mode == PlacingMode.Planet ? guidePlanet : guideAsteroid;
+        GameObject guide = mode == PlacingMode.Partner ? guidePartner : guideAsteroid;
 
         Ray ray = cam.ScreenPointToRay(Input.mousePosition);
         if (!Physics.Raycast(ray, out RaycastHit hit, float.MaxValue, placementLayer))
@@ -235,15 +235,15 @@ public class Manager : MonoBehaviour
         return c + offset;
     }
 
-    // ---------------- Planets ----------------
+    // ---------------- Partner  ----------------
 
-    private void UpdatePlanetPlacing()
+    private void UpdatePartnerPlacing()
     {
         if (!hasPlacement) return;
 
         if (Input.GetKeyDown(KeyCode.Mouse0) && !PointerOverUI())
         {
-            PlaceAndFinish(newPlanet);
+            PlaceAndFinish(newPartner);
         }
         else if (Input.GetKeyDown(KeyCode.Q))
         {
