@@ -2538,6 +2538,22 @@ PrefabInstance:
       propertyPath: m_text
       value: "\u200B"
       objectReference: {fileID: 0}
+    - target: {fileID: 7612001667950652858, guid: 781f100f25130f043bda235aa69c309d, type: 3}
+      propertyPath: m_UiScaleMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7612001667950652858, guid: 781f100f25130f043bda235aa69c309d, type: 3}
+      propertyPath: m_MatchWidthOrHeight
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7612001667950652858, guid: 781f100f25130f043bda235aa69c309d, type: 3}
+      propertyPath: m_ReferenceResolution.x
+      value: 1920
+      objectReference: {fileID: 0}
+    - target: {fileID: 7612001667950652858, guid: 781f100f25130f043bda235aa69c309d, type: 3}
+      propertyPath: m_ReferenceResolution.y
+      value: 1080
+      objectReference: {fileID: 0}
     - target: {fileID: 7793940140414741585, guid: 781f100f25130f043bda235aa69c309d, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -3148,8 +3164,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1125, y: -50}
-  m_SizeDelta: {x: -560, y: -110}
+  m_AnchoredPosition: {x: 1125, y: -41.500008}
+  m_SizeDelta: {x: -560, y: -57.000015}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1602449347
 MonoBehaviour:
@@ -3237,7 +3253,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 882.85016, w: 0}
+  m_margin: {x: 0, y: 0, z: 882.85016, w: 35.006493}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0

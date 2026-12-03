@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
+  m_Name: SenarioTitle
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  lines:
+  - speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: 'Hey man I just saw you take off and wanted to wish you good luck on the journey. '
+  - speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: "You know I support you and all, but do you mind telling me what you\u2019re doing this for again, it\u2019s slipped my mind."
