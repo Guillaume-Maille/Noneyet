@@ -3,7 +3,37 @@ guid: 873bdaad60d8a2f40bbc320ba70e9817
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crater
+    second: {fileID: 2100000, guid: 76f6fb1a53db95643a0fdff05599dd48, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lines
+    second: {fileID: 2100000, guid: 1a5c23e80f5dc0e4f8841e173e38cea4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Outside
+    second: {fileID: 2100000, guid: a74aefaf16c6e954e8e0eadead792323, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Outside.001
+    second: {fileID: 2100000, guid: b8ff969539589b8479b15d2ffbd990ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: craters
+    second: {fileID: 2100000, guid: 6aee4e1c2fe8dcb48b92d164e3bc492b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: rims
+    second: {fileID: 2100000, guid: d4d0b3b2ce4f2584f98aa588ec7dc011, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

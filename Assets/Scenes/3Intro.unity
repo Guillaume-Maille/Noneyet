@@ -363,7 +363,6 @@ GameObject:
   - component: {fileID: 415939731}
   - component: {fileID: 415939730}
   - component: {fileID: 415939729}
-  - component: {fileID: 415939733}
   m_Layer: 0
   m_Name: Background (1)
   m_TagString: Untagged
@@ -465,18 +464,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &415939733
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 415939728}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &536811299
 GameObject:
   m_ObjectHideFlags: 0
@@ -489,7 +476,6 @@ GameObject:
   - component: {fileID: 536811302}
   - component: {fileID: 536811301}
   - component: {fileID: 536811300}
-  - component: {fileID: 536811304}
   m_Layer: 0
   m_Name: Background (5)
   m_TagString: Untagged
@@ -591,18 +577,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &536811304
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 536811299}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &550742243
 GameObject:
   m_ObjectHideFlags: 0
@@ -1117,7 +1091,6 @@ GameObject:
   - component: {fileID: 992336027}
   - component: {fileID: 992336026}
   - component: {fileID: 992336025}
-  - component: {fileID: 992336029}
   m_Layer: 0
   m_Name: Background (2)
   m_TagString: Untagged
@@ -1219,18 +1192,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &992336029
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 992336024}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &1050349437
 GameObject:
   m_ObjectHideFlags: 0
@@ -1243,7 +1204,6 @@ GameObject:
   - component: {fileID: 1050349440}
   - component: {fileID: 1050349439}
   - component: {fileID: 1050349438}
-  - component: {fileID: 1050349442}
   m_Layer: 0
   m_Name: Background (3)
   m_TagString: Untagged
@@ -1345,18 +1305,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1050349442
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1050349437}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &1140207190
 GameObject:
   m_ObjectHideFlags: 0
@@ -1651,7 +1599,6 @@ GameObject:
   - component: {fileID: 1207101748}
   - component: {fileID: 1207101747}
   - component: {fileID: 1207101746}
-  - component: {fileID: 1207101750}
   m_Layer: 0
   m_Name: Background (4)
   m_TagString: Untagged
@@ -1753,18 +1700,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1207101750
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1207101745}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &1233459965
 GameObject:
   m_ObjectHideFlags: 0
@@ -1777,7 +1712,6 @@ GameObject:
   - component: {fileID: 1233459968}
   - component: {fileID: 1233459967}
   - component: {fileID: 1233459966}
-  - component: {fileID: 1233459970}
   m_Layer: 0
   m_Name: Background (9)
   m_TagString: Untagged
@@ -1879,18 +1813,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1233459970
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1233459965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &1282216550
 GameObject:
   m_ObjectHideFlags: 0
@@ -1903,7 +1825,6 @@ GameObject:
   - component: {fileID: 1282216553}
   - component: {fileID: 1282216552}
   - component: {fileID: 1282216551}
-  - component: {fileID: 1282216555}
   m_Layer: 0
   m_Name: Background (8)
   m_TagString: Untagged
@@ -2005,18 +1926,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1282216555
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1282216550}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &1300716997
 GameObject:
   m_ObjectHideFlags: 0
@@ -2108,7 +2017,6 @@ GameObject:
   - component: {fileID: 1984355667}
   - component: {fileID: 1984355666}
   - component: {fileID: 1984355665}
-  - component: {fileID: 1984355669}
   m_Layer: 0
   m_Name: Background (6)
   m_TagString: Untagged
@@ -2210,18 +2118,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1984355669
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1984355664}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1 &2046369670
 GameObject:
   m_ObjectHideFlags: 0
@@ -2234,7 +2130,6 @@ GameObject:
   - component: {fileID: 2046369673}
   - component: {fileID: 2046369672}
   - component: {fileID: 2046369671}
-  - component: {fileID: 2046369675}
   m_Layer: 0
   m_Name: Background (7)
   m_TagString: Untagged
@@ -2336,18 +2231,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2046369675
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2046369670}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74b6ecc95ea69544a767c2e9fd5ef88, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NextScene
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
