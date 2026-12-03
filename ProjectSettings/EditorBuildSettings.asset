@@ -12,16 +12,25 @@ EditorBuildSettings:
     path: Assets/Scenes/1MainMenu.unity
     guid: f36da1de479e7a7429d5afa42f3752ab
   - enabled: 1
-    path: Assets/Scenes/2ScenarioEditor.unity
+    path: Assets/Scenes/2PrivacyAgreement.unity
     guid: 20cd2a75e711647448e492b0e6c0c917
   - enabled: 1
-    path: Assets/Scenes/3MainScene.unity
+    path: Assets/Scenes/6MainScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/Intro.unity
+    path: Assets/Scenes/3Intro.unity
     guid: e1d7b7c41d7e1f24996f1a64ac622c40
   - enabled: 1
     path: Assets/Scenes/4Challenges.unity
     guid: 6396a647aa9e36d469d272e50193894b
+  - enabled: 1
+    path: Assets/Scenes/4OrgName.unity
+    guid: 20199f8a675169646b4e4b8631ed8326
+  - enabled: 1
+    path: Assets/Scenes/5OrgDetails.unity
+    guid: ab431565bc4ae5d4180845c5de832f08
+  - enabled: 1
+    path: Assets/Scenes/BACKUP2ScenarioEditor.unity
+    guid: f7ac50f3d7baf3a438cf26428a35549f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 35845fe01580c41289b024647b1d1c53, type: 3}
