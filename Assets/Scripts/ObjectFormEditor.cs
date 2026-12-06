@@ -136,6 +136,10 @@ public class ObjectFormEditor : Editor
         layout.childForceExpandHeight = false;
         panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
+        // Follows the object: to its right on screen (or its left if there's no room).
+        var anchor = panel.gameObject.AddComponent<WorldAnchoredUI>();
+        anchor.Configure(WorldAnchoredUI.Side.Right, 40f);
+
         // ---- Heading ----
         TMP_Text heading = MakeText("Heading", panel, form.heading, 32, FontStyles.Bold, HeadingColor, 60);
         heading.alignment = TextAlignmentOptions.Center;
@@ -200,6 +204,7 @@ public class ObjectFormEditor : Editor
 
         // ---- Link it all to the form ----
         so.FindProperty("panel").objectReferenceValue = panel.gameObject;
+        so.FindProperty("panelAnchor").objectReferenceValue = anchor;
         so.FindProperty("headingText").objectReferenceValue = heading;
         so.FindProperty("submitButton").objectReferenceValue = submit;
         so.FindProperty("errorText").objectReferenceValue = error;

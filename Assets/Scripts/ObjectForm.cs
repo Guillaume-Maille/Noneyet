@@ -44,6 +44,10 @@ public class FormFieldUI
 //   Escape - cancels; a brand-new object is removed again (so no asteroid is left without a challenge)
 //
 // While open, GameState is InForm, so typing doesn't move the camera or start placing.
+//
+// The panel sits to the right of the object on screen (WorldAnchoredUI), and the camera zooms
+// in on the object first if it isn't already. After Submit, the object is told its answers
+// changed (ObjectFormData.NotifyChanged), so e.g. AsteroidAppearance can update it.
 public class ObjectForm : MonoBehaviour
 {
     // The form's own small state machine.
@@ -61,8 +65,18 @@ public class ObjectForm : MonoBehaviour
     [Tooltip("If the form is cancelled for an object that has never been filled in, remove that object.")]
     [SerializeField] private bool removeNewObjectOnCancel = true;
 
+    [Header("Camera")]
+    [Tooltip("Zoom the camera in on the object when the form opens (unless it's already zoomed in on it).")]
+    [SerializeField] private bool zoomToObject = true;
+    [Tooltip("How much room to leave around the object. Bigger = object smaller on screen, more room for the panel.")]
+    [SerializeField] private float zoomPadding = 3f;
+    [Tooltip("Found automatically if empty.")]
+    [SerializeField] private IsometricCamera isoCamera;
+
     [Header("Built UI (filled in by the Build UI button)")]
     [SerializeField] private GameObject panel;
+    [Tooltip("Keeps the panel to the right of the object on screen.")]
+    [SerializeField] private WorldAnchoredUI panelAnchor;
     [SerializeField] private TMP_Text headingText;
     [SerializeField] private List<FormFieldUI> fieldUIs = new List<FormFieldUI>();
     [SerializeField] private Button submitButton;
@@ -82,6 +96,7 @@ public class ObjectForm : MonoBehaviour
 
     void Awake()
     {
+        if (isoCamera == null) isoCamera = FindAnyObjectByType<IsometricCamera>();
         if (panel != null) panel.SetActive(false);
         if (submitButton != null) submitButton.onClick.AddListener(Submit);
         SetError("");
@@ -112,6 +127,10 @@ public class ObjectForm : MonoBehaviour
         state = FormState.Editing;
         openedAt = Time.unscaledTime;
         GameState.Set(GameMode.InForm);
+
+        // Sit next to the object (or in the middle of the screen if there isn't one)
+        if (panelAnchor != null) panelAnchor.SetTarget(target != null ? target.transform : null);
+        if (zoomToObject && target != null) ZoomTo(target);
 
         SelectField(0);
     }
@@ -162,6 +181,9 @@ public class ObjectForm : MonoBehaviour
 
         GameObject submittedObject = target;
         Close();
+
+        // Let the object change itself based on the answers (e.g. AsteroidAppearance).
+        if (data != null) data.NotifyChanged();
         onSubmitted.Invoke(submittedObject);
     }
 
@@ -183,6 +205,18 @@ public class ObjectForm : MonoBehaviour
 
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         if (GameState.Is(GameMode.InForm)) GameState.Set(GameMode.Exploring);
+    }
+
+    private void ZoomTo(GameObject obj)
+    {
+        if (isoCamera == null) return;
+
+        // Already looking at it (e.g. Edit Information from the inspect panel): leave the camera alone.
+        Transform focused = isoCamera.FocusedObject;
+        if (focused != null && focused.IsChildOf(obj.transform)) return;
+
+        if (WorldBounds.TryGet(obj, out Transform focus, out Bounds bounds))
+            isoCamera.FocusOn(focus, bounds, zoomPadding);
     }
 
     // ================= Fields =================

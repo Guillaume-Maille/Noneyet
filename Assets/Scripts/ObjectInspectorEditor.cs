@@ -1,8 +1,8 @@
 #if UNITY_EDITOR
 // Editor tools for ObjectInspector (the panel that appears after zooming in on an asteroid).
 //
-//   - A "Build UI" button in the ObjectInspector Inspector: builds the panel
-//     (name, picture, details, Edit information and Move buttons) and links it up.
+//   - A "Build UI" button in the ObjectInspector Inspector: builds the panel around the 3D object
+//     (name above it; details, Edit information and Move below it) and links it up.
 //   - Tools > Forms > Create Inspect Panel In Scene: does all of that for challenges in one click.
 //
 // Uses the colours and helpers from ObjectFormEditor.cs, so the panels all match.
@@ -17,13 +17,10 @@ using F = ObjectFormEditor;   // shorter name for the shared style helpers
 [CustomEditor(typeof(ObjectInspector))]
 public class ObjectInspectorEditor : Editor
 {
-    // Sizes at 1920 x 1080, matching the mock-up.
+    // Sizes at 1920 x 1080, matching the mock-up. The 3D object itself takes the place of the picture.
     const float PanelWidth = 600f;
-    const float IconWidth = 290f;
-    const float IconHeight = 275f;
     const float ButtonHeight = 90f;
 
-    static readonly Color IconBoxColor = F.Hex("1E6E8F", 0.55f);
     static readonly Color ButtonColor  = F.Hex("13506E", 0.9f);
 
     public override void OnInspectorGUI()
@@ -93,63 +90,39 @@ public class ObjectInspectorEditor : Editor
 
         var tmp = new TMP_DefaultControls.Resources();
 
-        // ---- Column on the left of the screen, no background (like the mock-up) ----
+        // ---- A full-screen holder that's turned on and off. The two groups inside it follow the object. ----
         RectTransform panel = F.MakeRect("Panel", inspector.transform);
-        panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 0.5f);
-        panel.anchoredPosition = new Vector2(180f, 40f);
-        panel.sizeDelta = new Vector2(PanelWidth, 0f);
+        panel.anchorMin = Vector2.zero;
+        panel.anchorMax = Vector2.one;
+        panel.offsetMin = panel.offsetMax = Vector2.zero;
 
-        var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = 22;
-        layout.childAlignment = TextAnchor.UpperCenter;
-        layout.childControlWidth = layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = false;
-        panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        // ---- Name ----
-        TMP_Text title = F.MakeText("Title", panel, "Name of challenge", 52, FontStyles.Normal, F.HeadingColor, 70);
+        // ---- Above the object: the name ----
+        RectTransform titleGroup = MakeGroup("TitleGroup (above object)", panel, WorldAnchoredUI.Side.Above, 24f,
+                                             out WorldAnchoredUI titleAnchor);
+        TMP_Text title = F.MakeText("Title", titleGroup, "Name of challenge", 52, FontStyles.Normal, F.HeadingColor, 70);
         title.alignment = TextAlignmentOptions.Center;
         title.overflowMode = TextOverflowModes.Ellipsis;
 
-        // ---- Picture in a tinted box, centred ----
-        RectTransform iconRow = F.MakeRect("IconRow", panel);
-        F.Layout(iconRow.gameObject, IconHeight);
-        var row = iconRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.childAlignment = TextAnchor.MiddleCenter;
-        row.childControlWidth = row.childControlHeight = false;
+        // ---- Below the object: details, then the buttons ----
+        RectTransform actionsGroup = MakeGroup("ActionsGroup (below object)", panel, WorldAnchoredUI.Side.Below, 30f,
+                                               out WorldAnchoredUI actionsAnchor);
 
-        RectTransform iconBox = F.MakeRect("IconBox", iconRow);
-        iconBox.sizeDelta = new Vector2(IconWidth, IconHeight);
-        iconBox.gameObject.AddComponent<Image>().color = IconBoxColor;
-
-        RectTransform iconRt = F.MakeRect("Icon", iconBox);
-        iconRt.anchorMin = Vector2.zero;
-        iconRt.anchorMax = Vector2.one;
-        iconRt.offsetMin = new Vector2(12, 12);
-        iconRt.offsetMax = new Vector2(-12, -12);
-        var icon = iconRt.gameObject.AddComponent<Image>();
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-        icon.enabled = false;   // turned on when there's a picture
-
-        // ---- Details (other answers), grows with the text ----
-        RectTransform detailsRt = F.MakeRect("Details", panel);
+        RectTransform detailsRt = F.MakeRect("Details", actionsGroup);
         var details = detailsRt.gameObject.AddComponent<TextMeshProUGUI>();
         details.text = "<b>Difficulty:</b> 3 / 5\n<b>Challenge description:</b> ...";
         details.fontSize = 26;
         details.color = F.TextColor;
-        details.alignment = TextAlignmentOptions.TopLeft;
+        details.alignment = TextAlignmentOptions.Top;
         details.richText = true;
 
-        // ---- Buttons ----
-        Button edit = MakeButton("EditButton", panel, "Edit information", tmp);
-        Button move = MakeButton("MoveButton", panel, "Move", tmp);
+        Button edit = MakeButton("EditButton", actionsGroup, "Edit information", tmp);
+        Button move = MakeButton("MoveButton", actionsGroup, "Move", tmp);
 
         // ---- Link it all ----
         so.FindProperty("panel").objectReferenceValue = panel.gameObject;
+        so.FindProperty("titleAnchor").objectReferenceValue = titleAnchor;
+        so.FindProperty("actionsAnchor").objectReferenceValue = actionsAnchor;
         so.FindProperty("titleText").objectReferenceValue = title;
-        so.FindProperty("iconImage").objectReferenceValue = icon;
         so.FindProperty("detailsText").objectReferenceValue = details;
         so.FindProperty("editButton").objectReferenceValue = edit;
         so.FindProperty("moveButton").objectReferenceValue = move;
@@ -157,6 +130,27 @@ public class ObjectInspectorEditor : Editor
 
         Undo.RegisterCreatedObjectUndo(panel.gameObject, "Build Inspect Panel");
         EditorSceneManager.MarkSceneDirty(inspector.gameObject.scene);
+    }
+
+    // A column that grows to fit its contents and keeps itself next to the object.
+    static RectTransform MakeGroup(string name, Transform parent, WorldAnchoredUI.Side side, float gap,
+                                   out WorldAnchoredUI anchor)
+    {
+        RectTransform group = F.MakeRect(name, parent);
+        group.anchorMin = group.anchorMax = group.pivot = new Vector2(0.5f, 0.5f);
+        group.sizeDelta = new Vector2(PanelWidth, 0f);
+
+        var layout = group.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 20;
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+        group.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        anchor = group.gameObject.AddComponent<WorldAnchoredUI>();
+        anchor.Configure(side, gap);
+        return group;
     }
 
     static Button MakeButton(string name, Transform parent, string label, TMP_DefaultControls.Resources tmp)

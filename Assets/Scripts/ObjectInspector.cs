@@ -4,21 +4,25 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // The "inspect" panel: appears when the camera zooms in on an object that has been
-// filled in with an ObjectForm (e.g. an asteroid with its challenge), and shows:
+// filled in with an ObjectForm (e.g. an asteroid with its challenge). It's built around
+// the real 3D object instead of a picture:
 //
-//   - its name (the form's title field), a picture, and optionally the other answers
-//   - Edit information: reopens the form with the saved answers filled in
-//   - Move: pick the object up and put it somewhere else (Escape / right-click puts it back)
+//   - above the object: its name (the form's title field)
+//   - below the object: optionally the other answers, then the buttons
+//       Edit information - reopens the form (to the right of the object) with the saved answers
+//       Move             - pick the object up and put it somewhere else (Escape / right-click puts it back)
 //
+// Both parts follow the object on screen (WorldAnchoredUI), so if the object changes after
+// the form (e.g. AsteroidAppearance makes it bigger), the panel moves with it.
 // Clicking empty space or pressing Escape zooms out as usual, which hides the panel.
 //
-// One inspector per kind of object: set Form Id to "challenge" for asteroids. A partner
+// One inspector per kind of object: Form Id "challenge" for asteroids. A partner
 // inspector would be a second one with its own form.
 public class ObjectInspector : MonoBehaviour
 {
     // The inspector's state machine:
     //   Hidden  - nothing inspected
-    //   Showing - panel visible for 'target'
+    //   Showing - panel visible around 'target'
     //   Paused  - still inspecting 'target', but a form or conversation is open, so the panel waits
     private enum InspectState { Hidden, Showing, Paused }
 
@@ -37,18 +41,20 @@ public class ObjectInspector : MonoBehaviour
     [Header("Behaviour")]
     [Tooltip("Moving keeps the object inside the asteroid ring (on for asteroids).")]
     [SerializeField] private bool keepInAsteroidRing = true;
-    [Tooltip("Show the other answers (difficulty, description...) under the picture.")]
+    [Tooltip("Show the other answers (difficulty, description...) between the object and the buttons.")]
     [SerializeField] private bool showDetails = true;
     [SerializeField] private int maxDetailCharacters = 180;
-    [Tooltip("Picture used when the object has no InspectIcon component.")]
-    [SerializeField] private Sprite defaultIcon;
-    [Tooltip("How much of the screen the object fills when the camera zooms back in after a move. Same as ClickToZoom's Padding.")]
-    [SerializeField] private float refocusPadding = 1.5f;
+    [Tooltip("How much room to leave around the object when zooming back in after a move or a new form. " +
+             "Bigger = object smaller on screen, more room for the name and buttons. Match ClickToZoom's Padding.")]
+    [SerializeField] private float zoomPadding = 3f;
 
     [Header("Built UI (filled in by the Build UI button)")]
     [SerializeField] private GameObject panel;
+    [Tooltip("Keeps the name above the object.")]
+    [SerializeField] private WorldAnchoredUI titleAnchor;
+    [Tooltip("Keeps the details and buttons below the object.")]
+    [SerializeField] private WorldAnchoredUI actionsAnchor;
     [SerializeField] private TMP_Text titleText;
-    [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text detailsText;
     [SerializeField] private Button editButton;
     [SerializeField] private Button moveButton;
@@ -74,6 +80,15 @@ public class ObjectInspector : MonoBehaviour
         if (moveButton != null) moveButton.onClick.AddListener(Move);
         if (moveButton != null && manager == null) moveButton.gameObject.SetActive(false);
         if (editButton != null && form == null) editButton.gameObject.SetActive(false);
+
+        // A brand-new asteroid has no answers when the camera zooms in on it, so the panel
+        // can't show then. Show it once its form is submitted instead.
+        if (form != null) form.onSubmitted.AddListener(OnFormSubmitted);
+    }
+
+    void OnDestroy()
+    {
+        if (form != null) form.onSubmitted.RemoveListener(OnFormSubmitted);
     }
 
     void OnEnable()
@@ -96,10 +111,21 @@ public class ObjectInspector : MonoBehaviour
     private void OnFocusChanged(Transform focus)
     {
         ObjectFormData data = focus != null ? focus.GetComponentInParent<ObjectFormData>() : null;
-        bool matches = data != null && (string.IsNullOrEmpty(formId) || data.formId == formId);
 
-        if (matches) Inspect(data);
+        if (Matches(data)) Inspect(data);
         else Hide();
+    }
+
+    // The form was submitted: if the camera is looking at that object, show its panel.
+    private void OnFormSubmitted(GameObject obj)
+    {
+        if (obj == null || isoCamera == null) return;
+
+        Transform focused = isoCamera.FocusedObject;
+        if (focused == null || !focused.IsChildOf(obj.transform)) return;
+
+        ObjectFormData data = obj.GetComponent<ObjectFormData>();
+        if (Matches(data)) Inspect(data);
     }
 
     // A form opened (Edit information) or a conversation started: wait. Back to Exploring: show again.
@@ -126,8 +152,8 @@ public class ObjectInspector : MonoBehaviour
         if (obj == null || obj != objectBeingMoved) return;
         objectBeingMoved = null;
 
-        if (isoCamera != null && TryGetBounds(obj, out Transform focusTransform, out Bounds bounds))
-            isoCamera.FocusOn(focusTransform, bounds, refocusPadding);
+        if (isoCamera != null && WorldBounds.TryGet(obj, out Transform focus, out Bounds bounds))
+            isoCamera.FocusOn(focus, bounds, zoomPadding);
     }
 
     void Update()
@@ -137,6 +163,11 @@ public class ObjectInspector : MonoBehaviour
     }
 
     // ================= Showing and hiding =================
+
+    private bool Matches(ObjectFormData data)
+    {
+        return data != null && (string.IsNullOrEmpty(formId) || data.formId == formId);
+    }
 
     private void Inspect(ObjectFormData data)
     {
@@ -148,6 +179,10 @@ public class ObjectInspector : MonoBehaviour
 
         target = data;
         Refresh();
+
+        // Name above the object, buttons below it
+        if (titleAnchor != null) titleAnchor.SetTarget(target.transform);
+        if (actionsAnchor != null) actionsAnchor.SetTarget(target.transform);
 
         if (GameState.Is(GameMode.Exploring))
         {
@@ -166,6 +201,8 @@ public class ObjectInspector : MonoBehaviour
         state = InspectState.Hidden;
         target = null;
         if (panel != null) panel.SetActive(false);
+        if (titleAnchor != null) titleAnchor.SetTarget(null);
+        if (actionsAnchor != null) actionsAnchor.SetTarget(null);
     }
 
     // Copies the object's answers into the panel.
@@ -177,14 +214,6 @@ public class ObjectInspector : MonoBehaviour
         {
             string title = target.Get(titleFieldId);
             titleText.text = string.IsNullOrWhiteSpace(title) ? "Unnamed" : title;
-        }
-
-        if (iconImage != null)
-        {
-            InspectIcon custom = target.GetComponentInChildren<InspectIcon>();
-            Sprite sprite = custom != null && custom.icon != null ? custom.icon : defaultIcon;
-            iconImage.sprite = sprite;
-            iconImage.enabled = sprite != null;
         }
 
         if (detailsText != null)
@@ -234,7 +263,7 @@ public class ObjectInspector : MonoBehaviour
     public void EditInformation()
     {
         if (target == null || form == null) return;
-        form.Open(target.gameObject);   // pauses this panel until the form closes
+        form.Open(target.gameObject);   // opens to the right of the object; this panel waits until it closes
     }
 
     public void Move()
@@ -249,28 +278,5 @@ public class ObjectInspector : MonoBehaviour
 
         if (keepInAsteroidRing) manager.MoveAsteroid(objectBeingMoved);
         else manager.MoveObject(objectBeingMoved);
-    }
-
-    // ================= Helpers =================
-
-    // Same kind of bounds ClickToZoom uses: the object's collider, or its renderers if it has none.
-    private static bool TryGetBounds(GameObject obj, out Transform focusTransform, out Bounds bounds)
-    {
-        Collider col = obj.GetComponentInChildren<Collider>();
-        if (col != null)
-        {
-            focusTransform = col.transform;
-            bounds = col.bounds;
-            return true;
-        }
-
-        Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
-        focusTransform = obj.transform;
-        bounds = new Bounds(obj.transform.position, Vector3.zero);
-        if (renderers.Length == 0) return false;
-
-        bounds = renderers[0].bounds;
-        for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
-        return true;
     }
 }
