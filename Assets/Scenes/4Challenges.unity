@@ -175,6 +175,13 @@ MonoBehaviour:
   nameTextBox: {fileID: 240459962}
   dialogueTextBox: {fileID: 1602449347}
   continueIndicator: {fileID: 0}
+  choiceGroup: {fileID: 0}
+  choiceButtonPrefab: {fileID: 0}
+  showChoiceNumbers: 1
+  questionGroup: {fileID: 0}
+  answerInput: {fileID: 0}
+  submitButton: {fileID: 0}
+  answerErrorText: {fileID: 0}
   charactersPerSecond: 40
   continueAction: {fileID: 0}
   clickToContinue: 0
@@ -760,15 +767,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalScale.x
-      value: 16.929676
+      value: 16.931055
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.5427113
+      value: 2.5429182
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2.2167227
+      value: 2.2169032
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalPosition.x
@@ -776,11 +783,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.18656585
+      value: -0.18657827
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.2626001
+      value: 1.2625824
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d5d48879adfccf04abc9ab88c6c0f4c9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1633,6 +1640,12 @@ MonoBehaviour:
   cam: {fileID: 1522478183}
   previewInEditor: 1
   screenPosition: {x: 0.5, y: 0.66}
+  pixelOffset: {x: 0, y: 0}
+  scaleWithScreenSize: 1
+  matchCanvas: {fileID: 0}
+  referenceResolution: {x: 1920, y: 1080}
+  screenMatchMode: 0
+  match: 1
   fitToScreenHeight: 1
   screenHeight: 0.2
   scale: {x: 1, y: 0.5, z: 0.5}
@@ -2017,8 +2030,8 @@ RectTransform:
   m_GameObject: {fileID: 1063346710}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.52, y: 1.3210746, z: 0.7849056}
-  m_ConstrainProportionsScale: 1
+  m_LocalScale: {x: 0.52431595, y: 1.3320395, z: 0.7914203}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 240459961}
   - {fileID: 1602449346}
@@ -2026,7 +2039,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 11}
+  m_AnchoredPosition: {x: -3.6901855, y: 9.530518}
   m_SizeDelta: {x: -100, y: 280}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1063346712
@@ -3537,6 +3550,12 @@ MonoBehaviour:
   cam: {fileID: 1522478183}
   previewInEditor: 1
   screenPosition: {x: 0.52, y: 0.03}
+  pixelOffset: {x: 0, y: 0}
+  scaleWithScreenSize: 1
+  matchCanvas: {fileID: 0}
+  referenceResolution: {x: 1920, y: 1080}
+  screenMatchMode: 0
+  match: 1
   fitToScreenHeight: 1
   screenHeight: 0.55
   scale: {x: 7.79, y: 1.17, z: 1.02}

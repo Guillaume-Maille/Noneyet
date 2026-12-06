@@ -12,12 +12,147 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
   m_Name: SenarioTitle
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  conversationId: 
+  recordAnswers: 1
   lines:
-  - speakerName: Larry
-    portrait: {fileID: 0}
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
     side: 0
     text: 'Hey man I just saw you take off and wanted to wish you good luck on the journey. '
-  - speakerName: Larry
-    portrait: {fileID: 0}
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
     side: 0
-    text: "You know I support you and all, but do you mind telling me what you\u2019re doing this for again, it\u2019s slipped my mind."
+    text: "I support you and all, but do you mind telling me what you\u2019re doing this for again?  it\u2019s slipped my mind."
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: question_1
+    type: 2
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "I support you and all, but do you mind telling me what you\u2019re doing this for again?  it\u2019s slipped my mind."
+    choices: []
+    answerType: 0
+    placeholder: 'Scenario title (One short sentence)  '
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "Ahh right that\u2019s it, now I remember"
+    choices: []
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: What happened that made this happen?
+    choices: []
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: question_2
+    type: 2
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: What happened that made this happen?
+    choices: []
+    answerType: 1
+    placeholder: 'Why this scenario, why now? '
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: Woah okay. Has the fleet done something for this already?
+    choices: []
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: choice_1
+    type: 1
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: Woah okay. Has the fleet done something for this already?
+    choices:
+    - text: We have not began yet
+      value: 
+      goTo: 
+      endAfter: 0
+    - text: In the process of
+      value: 
+      goTo: 
+      endAfter: 0
+    - text: We're almost done
+      value: 
+      goTo: 
+      endAfter: 0
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "\u201CAha, you can also take a more direct approach\u2026\u201D"
+    choices:
+    - text: We have not began yet
+      value: 
+      goTo: 
+      endAfter: 0
+    - text: In the process of
+      value: 
+      goTo: 
+      endAfter: 0
+    - text: We're almost done
+      value: 
+      goTo: 
+      endAfter: 0
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 1

@@ -1,10 +1,12 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 // Pins a 3D object to a spot on the screen, like UI, but it stays a real,
 // lit 3D model. Put this on an object that is a DIRECT CHILD of the camera.
 //
 // It keeps the same screen position and size when the camera moves, zooms,
-// switches between perspective and orthographic, or the window is resized.
+// or switches between perspective and orthographic. When the window is resized
+// it scales like UI on a "Scale With Screen Size" Canvas (see Screen scaling).
 //
 // [ExecuteAlways] makes it also run outside Play mode, so you can see changes
 // to Screen Position, Screen Height and Depth straight away in the editor.
@@ -22,15 +24,43 @@ public class HudAnchor : MonoBehaviour
     [Tooltip("Show position and size changes in the editor. Turn off to edit the Transform by hand outside Play mode.")]
     [SerializeField] private bool previewInEditor = true;
 
-    [Tooltip("Where on screen the object's centre goes. (0,0) = bottom-left, (1,1) = top-right.")]
+    // Same options as Unity's Canvas Scaler.
+    public enum MatchMode { MatchWidthOrHeight, Expand, Shrink }
+
+    [Tooltip("The anchor: where on screen the object's centre goes, before Pixel Offset. " +
+             "(0,0) = bottom-left, (1,1) = top-right. Like a UI element's anchor.")]
     [SerializeField] private Vector2 screenPosition = new Vector2(0.5f, 0.15f);
+
+    [Tooltip("Extra offset from the anchor, in reference-resolution pixels (like a UI element's Pos X / Pos Y). " +
+             "It scales with the screen, so e.g. anchor (0,0) + offset (200,150) keeps the same gap from the bottom-left corner on any screen.")]
+    [SerializeField] private Vector2 pixelOffset = Vector2.zero;
+
+    [Header("Screen scaling (like a Canvas Scaler)")]
+    [Tooltip("On: the object grows and shrinks with the screen like UI on a 'Scale With Screen Size' canvas. " +
+             "Off: it keeps the same fraction of the screen height (the old behaviour).")]
+    [SerializeField] private bool scaleWithScreenSize = true;
+
+    [Tooltip("Optional: drag your Canvas here (the one with the Canvas Scaler) to copy its Reference Resolution and Match settings, " +
+             "so this object always scales exactly like your UI. Leave empty to use the settings below.")]
+    [SerializeField] private CanvasScaler matchCanvas;
+
+    [Tooltip("The screen size you design at. Sizes and offsets are measured against this.")]
+    [SerializeField] private Vector2 referenceResolution = new Vector2(1920, 1080);
+
+    [SerializeField] private MatchMode screenMatchMode = MatchMode.MatchWidthOrHeight;
+
+    [Tooltip("0 = follow the screen's width, 1 = follow its height, 0.5 = a bit of both. " +
+             "Same as the Canvas Scaler's Match slider. 1 gives the old behaviour.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float match = 1f;
 
     [Header("Size")]
     [Tooltip("On: size the object by Screen Height, so it looks the same size however the camera zooms. " +
              "Off: use Scale exactly like the Transform's Scale.")]
     [SerializeField] private bool fitToScreenHeight = true;
 
-    [Tooltip("How tall the object should look, as a fraction of the screen height (0.2 = a fifth). Only used when Fit To Screen Height is on.")]
+    [Tooltip("How tall the object should look, as a fraction of the screen height at the Reference Resolution " +
+             "(0.2 = a fifth, i.e. 216 px tall at 1080p). Only used when Fit To Screen Height is on.")]
     [SerializeField] private float screenHeight = 0.2f;
 
     [Tooltip("Fit on: multiplies the fitted size (1,1,1 = unchanged, (2,1,1) = twice as wide). " +
@@ -91,37 +121,51 @@ public class HudAnchor : MonoBehaviour
         Quaternion relativeToCamera = Quaternion.Euler(rotation) * FrontCorrection(front);
         transform.rotation = cam.transform.rotation * relativeToCamera;
 
+        // How the screen size changes things, like a Canvas Scaler.
+        // uiFactor = 1 means "same fraction of the screen height as always" (the old behaviour).
+        float uiScale = ScreenScaleFactor(out Vector2 refRes);
+        float pixelHeight = Mathf.Max(cam.pixelHeight, 1);
+        float uiFactor = scaleWithScreenSize ? refRes.y * uiScale / pixelHeight : 1f;
+
+        // How many world units tall the screen is, at this object's distance.
+        float visibleHeight = cam.orthographic
+            ? cam.orthographicSize * 2f
+            : 2f * depth * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+
         Vector3 finalScale;
 
         if (fitToScreenHeight)
         {
-            // How many world units tall the screen is, at this object's distance.
-            float visibleHeight = cam.orthographic
-                ? cam.orthographicSize * 2f
-                : 2f * depth * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-
             // How tall the model is ON SCREEN (at scale 1), whichever way it's turned.
             // Before, this used the model's own Y size, which for a flat panel is its
             // thickness: that made flat panels scale up hugely.
             float heightOnScreen = MeasuredHeightAlong(Quaternion.Inverse(relativeToCamera) * Vector3.up);
 
-            // The uniform size that makes the model cover the wanted fraction of that height...
-            float fit = visibleHeight * screenHeight / heightOnScreen;
+            // The uniform size that makes the model cover the wanted fraction of that height
+            // (adjusted for screen size)...
+            float fit = visibleHeight * screenHeight * uiFactor / heightOnScreen;
 
             // ...then your Scale on top, so you can stretch or shrink it per axis.
             finalScale = scale * fit;
         }
         else
         {
-            finalScale = scale;
+            finalScale = scale * uiFactor;
         }
 
         // Skip broken values, e.g. a 0 while you're still typing a number.
         if (!IsUsable(finalScale)) return;
         transform.localScale = finalScale;
 
+        // Anchor point on screen, plus the pixel offset scaled the same way UI offsets are.
+        // Converted to viewport units (0..1) so it works at any resolution.
+        float offsetScale = scaleWithScreenSize ? uiScale : pixelHeight / refRes.y;
+        Vector2 viewport = screenPosition + new Vector2(
+            pixelOffset.x * offsetScale / Mathf.Max(cam.pixelWidth, 1),
+            pixelOffset.y * offsetScale / pixelHeight);
+
         // Turn the screen spot into a point in the world, 'depth' units in front of the camera...
-        Vector3 anchor = cam.ViewportToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, depth));
+        Vector3 anchor = cam.ViewportToWorldPoint(new Vector3(viewport.x, viewport.y, depth));
 
         // ...and put the model's visual centre there (its pivot might not be in the middle).
         transform.position = anchor - transform.rotation * Vector3.Scale(modelCentre, finalScale);
@@ -137,6 +181,45 @@ public class HudAnchor : MonoBehaviour
             UnityEditor.EditorApplication.QueuePlayerLoopUpdate();
     }
 #endif
+
+    // The Canvas Scaler's "Scale With Screen Size" maths: how much bigger (or smaller)
+    // UI is drawn on this screen than at the reference resolution.
+    private float ScreenScaleFactor(out Vector2 refRes)
+    {
+        refRes = referenceResolution;
+        MatchMode mode = screenMatchMode;
+        float m = match;
+
+        // Copy the settings from the linked Canvas Scaler, if it uses Scale With Screen Size.
+        if (matchCanvas != null && matchCanvas.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
+        {
+            refRes = matchCanvas.referenceResolution;
+            m = matchCanvas.matchWidthOrHeight;
+            switch (matchCanvas.screenMatchMode)
+            {
+                case CanvasScaler.ScreenMatchMode.Expand: mode = MatchMode.Expand; break;
+                case CanvasScaler.ScreenMatchMode.Shrink: mode = MatchMode.Shrink; break;
+                default:                                  mode = MatchMode.MatchWidthOrHeight; break;
+            }
+        }
+
+        refRes.x = Mathf.Max(refRes.x, 1f);
+        refRes.y = Mathf.Max(refRes.y, 1f);
+
+        float w = Mathf.Max(cam.pixelWidth, 1) / refRes.x;
+        float h = Mathf.Max(cam.pixelHeight, 1) / refRes.y;
+
+        switch (mode)
+        {
+            case MatchMode.Expand: return Mathf.Min(w, h);   // everything stays on screen
+            case MatchMode.Shrink: return Mathf.Max(w, h);   // fills the screen, may crop
+            default:
+                // Blend width and height in log space, exactly like the Canvas Scaler,
+                // so going from 2x wider to 2x taller feels symmetrical.
+                float logBlend = Mathf.Lerp(Mathf.Log(w, 2f), Mathf.Log(h, 2f), m);
+                return Mathf.Pow(2f, logBlend);
+        }
+    }
 
     private void CaptureExistingRotation()
     {
