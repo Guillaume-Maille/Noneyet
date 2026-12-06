@@ -4,7 +4,8 @@ using UnityEngine;
 // spaceship ("home"). Other scripts can call FocusOn() to glide over to an
 // object and zoom in, and ReturnHome() to glide back.
 //
-// Orbit (Z/X) and scroll zoom are off while GameState is InDialogue.
+// Orbit (Z/X) and scroll zoom only work while Exploring or Placing: not mid-conversation,
+// and not while a form is open (typing Z or X, or scrolling a long answer, mustn't move the camera).
 //
 // [ExecuteAlways] makes it also run outside Play mode, so the Scene and Game
 // views show the isometric angle, projection and zoom while you edit.
@@ -54,6 +55,11 @@ public class IsometricCamera : MonoBehaviour
     private float zoomVelocity;
 
     public bool IsFocusedOnObject => focusObject != null;
+    public Transform FocusedObject => focusObject;
+
+    // Fires when the camera starts gliding to an object, or back home (then the Transform is null).
+    // ObjectInspector uses this to show the "inspect" panel for the clicked asteroid.
+    public event System.Action<Transform> FocusChanged;
 
     void Start()
     {
@@ -130,14 +136,19 @@ public class IsometricCamera : MonoBehaviour
         // Clicking something should zoom IN: never go further out than the home view.
         // (A huge object, like a ground plane, would otherwise send the camera flying away.)
         targetZoom = Mathf.Clamp(targetZoom, minZoom, homeZoom);
+
+        FocusChanged?.Invoke(obj);
     }
 
     // Glide back to the ship at the starting zoom.
     public void ReturnHome()
     {
+        bool wasFocused = hasFocus;
         focusObject = null;
         hasFocus = false;
         targetZoom = homeZoom;
+
+        if (wasFocused) FocusChanged?.Invoke(null);
     }
 
     void LateUpdate()
@@ -148,8 +159,9 @@ public class IsometricCamera : MonoBehaviour
             return;
         }
 
-        // The player can orbit and zoom while exploring or placing, but not mid-conversation.
-        if (!GameState.Is(GameMode.InDialogue)) HandleControls();
+        // The player can orbit and zoom while exploring or placing,
+        // but not mid-conversation or while typing in a form.
+        if (GameState.Is(GameMode.Exploring) || GameState.Is(GameMode.Placing)) HandleControls();
 
         // If the object we were focused on got deleted, go home.
         if (hasFocus && focusObject == null) ReturnHome();

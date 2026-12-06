@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// One answer the player gave: a picked choice or a typed answer.
+// One answer the player gave: a picked choice, a typed answer, or a form field.
 // Every field becomes a column in the saved CSV.
 [Serializable]
 public class DialogueResponse
@@ -15,9 +15,9 @@ public class DialogueResponse
     public string sessionId;        // one id per play session, so you can tell players apart
     public string timestampUtc;     // when it was answered, e.g. 2026-12-03T18:05:12Z
     public string scene;            // which scene it was answered in
-    public string conversation;     // DialogueData.Id
+    public string conversation;     // DialogueData.Id, or a form entry like "challenge_3"
     public string questionId;       // the line's id, e.g. "org_name"
-    public string type;             // "Choice" or "Question"
+    public string type;             // "Choice", "Question" or "Form"
     public string prompt;           // what the character asked
     public string answer;           // the choice's value, or what the player typed
     public int choiceIndex;         // which button (0, 1, 2...), or -1 for typed answers
@@ -55,27 +55,45 @@ public static class DialogueResponseLog
 
     // ---------- Recording ----------
 
+    // Called by DialogueManager for picked choices and typed answers.
     public static void Record(DialogueData conversation, DialogueLine line, string answer, int choiceIndex, float secondsToAnswer)
+    {
+        bool shouldSave = conversation == null || conversation.recordAnswers;
+        Save(conversation != null ? conversation.Id : "", line.id, line.id, line.type.ToString(),
+             line.text, answer, choiceIndex, secondsToAnswer, shouldSave);
+    }
+
+    // For anything that isn't dialogue, e.g. forms. One call per answer:
+    //   group      - what it belongs to, e.g. "challenge_3" (goes in the 'conversation' column)
+    //   questionId - e.g. "title"
+    // The answer can be read back with GetAnswer("challenge_3.title"), or shown in dialogue as {challenge_3.title}.
+    public static void RecordValue(string group, string questionId, string type, string prompt, string answer, float secondsToAnswer)
+    {
+        string memoryKey = string.IsNullOrEmpty(group) ? questionId : group + "." + questionId;
+        Save(group, questionId, memoryKey, type, prompt, answer, -1, secondsToAnswer, true);
+    }
+
+    private static void Save(string group, string questionId, string memoryKey, string type, string prompt,
+                             string answer, int choiceIndex, float secondsToAnswer, bool allowedToSave)
     {
         var response = new DialogueResponse
         {
             sessionId = SessionId,
             timestampUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
             scene = SceneManager.GetActiveScene().name,
-            conversation = conversation != null ? conversation.Id : "",
-            questionId = line.id,
-            type = line.type.ToString(),
-            prompt = line.text,
+            conversation = group,
+            questionId = questionId,
+            type = type,
+            prompt = prompt,
             answer = answer,
             choiceIndex = choiceIndex,
             secondsToAnswer = (float)Math.Round(secondsToAnswer, 2)
         };
 
         // Always kept in memory, so {id} in later dialogue and GetAnswer() work.
-        if (!string.IsNullOrEmpty(line.id)) latestAnswers[line.id] = answer;
+        if (!string.IsNullOrEmpty(memoryKey)) latestAnswers[memoryKey] = answer;
 
-        bool shouldSave = CollectionEnabled && (conversation == null || conversation.recordAnswers);
-        if (!shouldSave) return;
+        if (!CollectionEnabled || !allowedToSave) return;
 
         responses.Add(response);
         AppendToSessionFile(response);
