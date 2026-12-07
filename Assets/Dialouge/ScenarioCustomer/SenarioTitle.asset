@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
+  m_Name: SenarioTitle
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  conversationId: 
+  recordAnswers: 1
+  lines:
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: 'Hey man I just saw you take off and wanted to wish you good luck on the journey. '
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "I support you and all, but do you mind telling me what you\u2019re doing this for again?  it\u2019s slipped my mind."
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: question_1
+    type: 2
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "I support you and all, but do you mind telling me what you\u2019re doing this for again?  it\u2019s slipped my mind."
+    choices: []
+    answerType: 0
+    placeholder: 'Scenario title (One short sentence)  '
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "Ahh right that\u2019s it, now I remember"
+    choices: []
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: What happened that made this happen?
+    choices: []
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: question_2
+    type: 2
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: What happened that made this happen?
+    choices: []
+    answerType: 1
+    placeholder: 'Why this scenario, why now? '
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: Woah okay. Has the fleet done something for this already?
+    choices: []
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: choice_1
+    type: 1
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: Woah okay. Has the fleet done something for this already?
+    choices:
+    - text: We have not began yet
+      value: 
+      goTo: 
+      endAfter: 0
+      action: 
+    - text: In the process of
+      value: 
+      goTo: 
+      endAfter: 0
+      action: 
+    - text: We're almost done
+      value: 
+      goTo: 
+      endAfter: 0
+      action: 
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "Aha, you can also take a more direct approach\u2026"
+    choices:
+    - text: We have not began yet
+      value: 
+      goTo: 
+      endAfter: 0
+      action: 
+    - text: In the process of
+      value: 
+      goTo: 
+      endAfter: 0
+      action: 
+    - text: We're almost done
+      value: 
+      goTo: 
+      endAfter: 0
+      action: 
+    answerType: 0
+    placeholder: scenario title
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 1
+    action: 

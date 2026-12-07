@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
+  m_Name: ChallengesDoneConversation
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  conversationId: challenges_done
+  recordAnswers: 1
+  lines:
+  - id: 
+    type: 0
+    speakerName: LARRY
+    portrait: {fileID: 0}
+    side: 0
+    text: Do you see any more asteroids/challenges?
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: more_challenges
+    type: 1
+    speakerName: LARRY
+    portrait: {fileID: 0}
+    side: 0
+    text: Do you see any more asteroids/challenges?
+    choices:
+    - text: Yes I am scared
+      value: more
+      goTo: 
+      endAfter: 1
+      action: challenges
+    - text: No. That's all
+      value: done
+      goTo: know_partners
+      endAfter: 0
+      action: 
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: know_partners
+    type: 1
+    speakerName: LARRY
+    portrait: {fileID: 0}
+    side: 0
+    text: Do you know anyone that could help you overcome these challenges?
+    choices:
+    - text: I don't have friends
+      value: no
+      goTo: no_partners
+      endAfter: 0
+      action: 
+    - text: Affirmative
+      value: yes
+      goTo: yes_partners
+      endAfter: 0
+      action: 
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: no_partners
+    type: 0
+    speakerName: LARRY
+    portrait: {fileID: 0}
+    side: 0
+    text: That's alright. Partners can also be people or companies you'd like to work with in the future. Let's add some!
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 1
+    action: start_partners
+  - id: yes_partners
+    type: 0
+    speakerName: LARRY
+    portrait: {fileID: 0}
+    side: 0
+    text: Awesome, let's call for help to deal with those asteroids!
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 1
+    action: start_partners

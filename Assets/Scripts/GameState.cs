@@ -7,11 +7,13 @@ using UnityEngine.SceneManagement;
 //   Exploring  - looking around: click to zoom, Escape to go home, C to place a planet.
 //   Placing    - placing a planet or asteroid: clicks and Escape belong to Manager.
 //   InDialogue - someone is talking: only DialogueManager reads input, the camera stays put.
+//   InForm     - a form is open (e.g. "Identify the challenge"): the player is typing, so
+//                keys like C, Z and X must not start placing or turn the camera.
 //
 // Change it with GameState.Set(...), check it with GameState.Is(...).
 // Scripts that need to react to a change (e.g. Manager cancelling placing when a
 // conversation starts) can listen to GameState.Changed.
-public enum GameMode { Exploring, Placing, InDialogue }
+public enum GameMode { Exploring, Placing, InDialogue, InForm }
 
 public static class GameState
 {

@@ -12,16 +12,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
   m_Name: LarryTest
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  conversationId: 
+  recordAnswers: 1
   lines:
-  - speakerName: Larry
+  - id: 
+    type: 0
+    speakerName: Larry
     portrait: {fileID: 0}
     side: 0
-    text: you are da real one, big ups
-  - speakerName: Larry
+    text: Asteroids are coming! I can't see them from my computer!
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
     portrait: {fileID: 0}
     side: 0
-    text: BIG ASTEROIDS SHOWING UP
-  - speakerName: Larry
+    text: 'I can''t see the asteroids from space station command! '
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
     portrait: {fileID: 0}
     side: 0
-    text: DUCK
+    text: 'Help me identify what kind of asteroids there are, their severity, and a short description of it. '
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: 'Place the asteroids on the hologram table, so we know where they are '
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: This will help you later when you need to call nearby ships later to help you out!
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: Good luck!
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: start_challenges
