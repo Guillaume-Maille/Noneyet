@@ -57,19 +57,7 @@ public class ObjectFormEditor : Editor
     [MenuItem("Tools/Forms/Create Challenge Form In Scene")]
     static void CreateChallengeForm()
     {
-        Canvas canvas = FindOrCreateCanvas();
-        EnsureEventSystem();
-
-        var go = new GameObject("ChallengeForm", typeof(RectTransform));
-        go.layer = LayerMask.NameToLayer("UI");
-        Undo.RegisterCreatedObjectUndo(go, "Create Challenge Form");
-        go.transform.SetParent(canvas.transform, false);
-        StretchFull((RectTransform)go.transform);
-
-        var form = go.AddComponent<ObjectForm>();
-        form.formId = "challenge";
-        form.heading = "IDENTIFY THE CHALLENGE";
-        form.fields = new List<FormField>
+        CreateForm("ChallengeForm", "challenge", "IDENTIFY THE CHALLENGE", new List<FormField>
         {
             new FormField { id = "title", label = "Challenge title", type = FormFieldType.ShortText,
                             required = true, placeholder = "Give the challenge a short name" },
@@ -77,24 +65,69 @@ public class ObjectFormEditor : Editor
                             sliderMin = 1, sliderMax = 5, sliderStart = 3 },
             new FormField { id = "description", label = "Challenge description", type = FormFieldType.LongText,
                             required = true, placeholder = "Describe the challenge..." },
-        };
+        },
+        manager => manager.onAsteroidPlaced, "On Asteroid Placed");
+    }
+
+    [MenuItem("Tools/Forms/Create Partner Form In Scene")]
+    static void CreatePartnerForm()
+    {
+        CreateForm("PartnerForm", "partner", "IDENTIFY THE PARTNER", new List<FormField>
+        {
+            new FormField { id = "title", label = "Company name", type = FormFieldType.ShortText,
+                            required = true, placeholder = "Who could help?" },
+            new FormField { id = "partnership_type", label = "Type of partnership", type = FormFieldType.Options,
+                            required = true, options = new List<string> { "Option A", "Option B", "Prospective" } },
+            new FormField { id = "other_info", label = "Other information", type = FormFieldType.LongText,
+                            required = false, placeholder = "Anything else about this partner..." },
+        },
+        manager => manager.onPartnerPlaced, "On Partner Placed");
+
+        // The partner form replaces the old creation menu that used to open after placing a partner.
+        var managerInScene = Object.FindAnyObjectByType<Manager>();
+        if (managerInScene != null)
+        {
+            var so = new SerializedObject(managerInScene);
+            SerializedProperty reopen = so.FindProperty("openCreationMenuAfterPartner");
+            if (reopen != null) { reopen.boolValue = false; so.ApplyModifiedProperties(); }
+        }
+    }
+
+    // Makes a form under the Canvas, builds its UI, and links it to one of Manager's "placed" events.
+    // The title field should have the id "title": the inspect panel shows it as the heading.
+    static void CreateForm(string objectName, string formId, string heading, List<FormField> fields,
+                           System.Func<Manager, UnityEngine.Events.UnityEvent<GameObject>> placedEvent, string eventLabel)
+    {
+        Canvas canvas = FindOrCreateCanvas();
+        EnsureEventSystem();
+
+        var go = new GameObject(objectName, typeof(RectTransform));
+        go.layer = LayerMask.NameToLayer("UI");
+        Undo.RegisterCreatedObjectUndo(go, "Create " + objectName);
+        go.transform.SetParent(canvas.transform, false);
+        StretchFull((RectTransform)go.transform);
+
+        var form = go.AddComponent<ObjectForm>();
+        form.formId = formId;
+        form.heading = heading;
+        form.fields = fields;
 
         Build(form);
 
-        // Hook it to Manager, so placing an asteroid opens the form.
+        // Hook it to Manager, so placing the object opens the form.
         var manager = Object.FindAnyObjectByType<Manager>();
         if (manager != null)
         {
-            Undo.RecordObject(manager, "Create Challenge Form");
-            // A "dynamic" listener: Open gets the asteroid that was just placed.
-            UnityEditor.Events.UnityEventTools.AddPersistentListener(manager.onAsteroidPlaced, form.Open);
+            Undo.RecordObject(manager, "Create " + objectName);
+            // A "dynamic" listener: Open gets the object that was just placed.
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(placedEvent(manager), form.Open);
             EditorUtility.SetDirty(manager);
-            Debug.Log("Challenge form created and linked to Manager's On Asteroid Placed.", form);
+            Debug.Log(objectName + " created and linked to Manager's " + eventLabel + ".", form);
         }
         else
         {
-            Debug.Log("Challenge form created. No Manager in this scene: call form.Open(asteroid) yourself, " +
-                      "or link it in Manager's On Asteroid Placed event.", form);
+            Debug.Log(objectName + " created. No Manager in this scene: call form.Open(obj) yourself, " +
+                      "or link it in Manager's " + eventLabel + " event.", form);
         }
 
         Selection.activeGameObject = go;
@@ -155,6 +188,9 @@ public class ObjectFormEditor : Editor
             {
                 case FormFieldType.Slider:
                     ui.slider = MakeSlider(field, panel);
+                    break;
+                case FormFieldType.Options:
+                    ui.toggles = MakeOptions(field, panel);
                     break;
                 case FormFieldType.LongText:
                     ui.input = MakeInput(field, panel, tmp, 190, true);
@@ -217,6 +253,12 @@ public class ObjectFormEditor : Editor
             element.FindPropertyRelative("id").stringValue = fieldUIs[i].id;
             element.FindPropertyRelative("input").objectReferenceValue = fieldUIs[i].input;
             element.FindPropertyRelative("slider").objectReferenceValue = fieldUIs[i].slider;
+
+            SerializedProperty toggles = element.FindPropertyRelative("toggles");
+            List<Toggle> built = fieldUIs[i].toggles ?? new List<Toggle>();
+            toggles.arraySize = built.Count;
+            for (int t = 0; t < built.Count; t++)
+                toggles.GetArrayElementAtIndex(t).objectReferenceValue = built[t];
         }
         so.ApplyModifiedProperties();
 
@@ -255,6 +297,66 @@ public class ObjectFormEditor : Editor
             placeholder.alignment = input.textComponent.alignment;
         }
         return input;
+    }
+
+    // Round "pick one" buttons, one per option, indented under the label (like the partner mock-up).
+    static List<Toggle> MakeOptions(FormField field, Transform parent)
+    {
+        RectTransform block = MakeRect(field.id + " Options", parent);
+        var column = block.gameObject.AddComponent<VerticalLayoutGroup>();
+        column.padding = new RectOffset(40, 0, 2, 2);
+        column.spacing = 6;
+        column.childControlWidth = column.childControlHeight = true;
+        column.childForceExpandWidth = true;
+        column.childForceExpandHeight = false;
+
+        var group = block.gameObject.AddComponent<ToggleGroup>();
+        group.allowSwitchOff = true;   // so nothing is picked until the player picks
+
+        var toggles = new List<Toggle>();
+        foreach (string option in field.options)
+        {
+            RectTransform row = MakeRect(option + " Option", block);
+            Layout(row.gameObject, 34);
+
+            // The box (also what the player clicks)
+            RectTransform box = MakeRect("Box", row);
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0f, 0.5f);
+            box.anchoredPosition = Vector2.zero;
+            box.sizeDelta = new Vector2(22, 22);
+            var boxImage = box.gameObject.AddComponent<Image>();
+            boxImage.color = Color.white;
+
+            // The dot inside it when picked
+            RectTransform check = MakeRect("Check", box);
+            check.anchorMin = Vector2.zero;
+            check.anchorMax = Vector2.one;
+            check.offsetMin = new Vector2(5, 5);
+            check.offsetMax = new Vector2(-5, -5);
+            var checkImage = check.gameObject.AddComponent<Image>();
+            checkImage.color = LabelColor;
+            checkImage.raycastTarget = false;
+
+            TMP_Text label = MakeText("Label", row, option, 22, FontStyles.Italic, PlaceholderColor, 0);
+            Object.DestroyImmediate(label.GetComponent<LayoutElement>());
+            var labelRt = label.rectTransform;
+            labelRt.anchorMin = new Vector2(0, 0);
+            labelRt.anchorMax = new Vector2(1, 1);
+            labelRt.offsetMin = new Vector2(36, 0);
+            labelRt.offsetMax = Vector2.zero;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.raycastTarget = true;   // clicking the text picks the option too
+
+            var toggle = row.gameObject.AddComponent<Toggle>();
+            toggle.targetGraphic = boxImage;
+            toggle.graphic = checkImage;
+            toggle.colors = Tint(FieldColor, FieldFocusColor);
+            toggle.group = group;
+            toggle.isOn = false;
+
+            toggles.Add(toggle);
+        }
+        return toggles;
     }
 
     static Slider MakeSlider(FormField field, Transform parent)

@@ -6,7 +6,9 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public enum FormFieldType { ShortText, LongText, Slider }
+// Options = pick one from a list (e.g. "Type of partnership"). Keep new types at the END of this list,
+// because Unity saves the type as a number.
+public enum FormFieldType { ShortText, LongText, Slider, Options }
 
 // One question on the form. Edit the list in the Inspector, then press "Build UI".
 [System.Serializable]
@@ -17,7 +19,7 @@ public class FormField
     [Tooltip("The label shown above the field.")]
     public string label = "Field";
     public FormFieldType type = FormFieldType.ShortText;
-    [Tooltip("Text fields only: the player can't submit while this is empty.")]
+    [Tooltip("Text and Options fields: the player can't submit while this is empty / nothing is picked.")]
     public bool required = true;
     [Tooltip("Text fields only: grey hint text in the empty box.")]
     public string placeholder = "";
@@ -26,6 +28,10 @@ public class FormField
     public int sliderMin = 1;
     public int sliderMax = 5;
     public int sliderStart = 3;
+
+    [Header("Options only")]
+    [Tooltip("The choices shown as round buttons. The picked text is what gets saved.")]
+    public List<string> options = new List<string>();
 }
 
 // Links a field to the UI that was built for it. Filled in by "Build UI".
@@ -35,6 +41,7 @@ public class FormFieldUI
     public string id;
     public TMP_InputField input;
     public Slider slider;
+    public List<Toggle> toggles = new List<Toggle>();   // Options fields: one per option
 }
 
 // A pop-up form that collects information about an object, e.g. "Identify the challenge"
@@ -238,6 +245,15 @@ public class ObjectForm : MonoBehaviour
         if (field.type == FormFieldType.Slider)
             return ui.slider != null ? Mathf.RoundToInt(ui.slider.value).ToString() : "";
 
+        if (field.type == FormFieldType.Options)
+        {
+            for (int i = 0; i < ui.toggles.Count && i < field.options.Count; i++)
+            {
+                if (ui.toggles[i] != null && ui.toggles[i].isOn) return field.options[i];
+            }
+            return "";
+        }
+
         // (Tab is used to jump between fields, so remove any tab characters it typed.)
         return ui.input != null ? ui.input.text.Replace("\t", "").Trim() : "";
     }
@@ -256,6 +272,15 @@ public class ObjectForm : MonoBehaviour
             if (field.type == FormFieldType.Slider && ui.slider != null)
             {
                 ui.slider.value = hasSaved && float.TryParse(saved, out float v) ? v : field.sliderStart;
+            }
+            else if (field.type == FormFieldType.Options)
+            {
+                // Nothing picked for a new object; the saved choice when editing.
+                for (int i = 0; i < ui.toggles.Count; i++)
+                {
+                    if (ui.toggles[i] == null) continue;
+                    ui.toggles[i].SetIsOnWithoutNotify(hasSaved && i < field.options.Count && field.options[i] == saved);
+                }
             }
             else if (ui.input != null)
             {

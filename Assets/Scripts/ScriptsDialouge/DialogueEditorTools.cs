@@ -4,6 +4,7 @@
 //   Create Dialogue UI In Scene     - builds the whole dialogue box (faces, text, choices, answer box)
 //                                     with anchors set, and links it to a DialogueManager
 //   New Example Conversation        - a conversation asset using every line type, to copy from
+//   New 'Done With Challenges' Conv. - Larry's "any more challenges? / anyone to help?" conversation
 //   Check Conversations             - finds broken Go To links, duplicate ids, empty choices...
 //   Open Responses Folder           - where the players' answers are saved
 //   Combine Response Files...       - merges every session_*.csv in a folder into one file
@@ -314,6 +315,56 @@ public static class DialogueEditorTools
         };
 
         string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/ExampleConversation.asset");
+        AssetDatabase.CreateAsset(data, path);
+        AssetDatabase.SaveAssets();
+        Selection.activeObject = data;
+        EditorGUIUtility.PingObject(data);
+    }
+
+    // =====================================================================
+    // New "Done With Challenges" Conversation
+    // =====================================================================
+
+    // Larry checks the player is done with challenges, then introduces the partners section.
+    //   "Yes I am scared"     -> closes, back to adding asteroids
+    //   "That's all"          -> asks about partners
+    //   "Affirmative"         -> action start_partners
+    //   "I don't have friends"-> a reassuring line, then also start_partners (partners can be prospective)
+    // Add a portrait for Larry to each line afterwards.
+    [MenuItem(Root + "New 'Done With Challenges' Conversation")]
+    static void NewDoneWithChallengesConversation()
+    {
+        string folder = DialogueFolder;
+        string selected = Selection.activeObject != null ? AssetDatabase.GetAssetPath(Selection.activeObject) : "";
+        if (AssetDatabase.IsValidFolder(selected)) folder = selected;
+        EnsureFolder(folder);
+
+        var data = ScriptableObject.CreateInstance<DialogueData>();
+        data.conversationId = "challenges_done";
+        data.lines = new[]
+        {
+            new DialogueLine { type = DialogueLineType.Choice, id = "more_challenges", speakerName = "LARRY",
+                text = "Do you see any more asteroids/challenges?",
+                choices =
+                {
+                    new DialogueChoice { text = "Yes I am scared", value = "more", endAfter = true },
+                    new DialogueChoice { text = "That's all", value = "done", goTo = "know_partners" },
+                } },
+
+            new DialogueLine { type = DialogueLineType.Choice, id = "know_partners", speakerName = "LARRY",
+                text = "Do you know anyone that could help you overcome these challenges?",
+                choices =
+                {
+                    new DialogueChoice { text = "I don't have friends", value = "no", goTo = "no_partners" },
+                    new DialogueChoice { text = "Affirmative", value = "yes", endAfter = true, action = "start_partners" },
+                } },
+
+            new DialogueLine { type = DialogueLineType.Say, id = "no_partners", speakerName = "LARRY",
+                text = "That's alright. Partners can also be people or companies you'd like to work with in the future. Let's add some!",
+                endAfter = true, action = "start_partners" },
+        };
+
+        string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/ChallengesDoneConversation.asset");
         AssetDatabase.CreateAsset(data, path);
         AssetDatabase.SaveAssets();
         Selection.activeObject = data;

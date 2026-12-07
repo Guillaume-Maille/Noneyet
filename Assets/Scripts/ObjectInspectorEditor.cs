@@ -3,7 +3,7 @@
 //
 //   - A "Build UI" button in the ObjectInspector Inspector: builds the panel around the 3D object
 //     (name above it; details, Edit information and Move below it) and links it up.
-//   - Tools > Forms > Create Inspect Panel In Scene: does all of that for challenges in one click.
+//   - Tools > Forms > Create Challenge / Partner Inspect Panel In Scene: does all of that in one click.
 //
 // Uses the colours and helpers from ObjectFormEditor.cs, so the panels all match.
 // Put this file anywhere under Assets/ (the #if keeps it out of builds).
@@ -38,15 +38,27 @@ public class ObjectInspectorEditor : Editor
             MessageType.None);
     }
 
-    [MenuItem("Tools/Forms/Create Inspect Panel In Scene")]
-    static void CreateInspectPanel()
+    [MenuItem("Tools/Forms/Create Challenge Inspect Panel In Scene")]
+    static void CreateChallengeInspectPanel()
+    {
+        CreateInspectPanel("ChallengeInspector", "challenge", true);
+    }
+
+    [MenuItem("Tools/Forms/Create Partner Inspect Panel In Scene")]
+    static void CreatePartnerInspectPanel()
+    {
+        CreateInspectPanel("PartnerInspector", "partner", false);
+    }
+
+    // formId must match the form it belongs to (Tools > Forms > Create ... Form makes "challenge" and "partner").
+    static void CreateInspectPanel(string objectName, string formId, bool keepInAsteroidRing)
     {
         Canvas canvas = F.FindOrCreateCanvas();
         F.EnsureEventSystem();
 
-        var go = new GameObject("ChallengeInspector", typeof(RectTransform));
+        var go = new GameObject(objectName, typeof(RectTransform));
         go.layer = LayerMask.NameToLayer("UI");
-        Undo.RegisterCreatedObjectUndo(go, "Create Inspect Panel");
+        Undo.RegisterCreatedObjectUndo(go, "Create " + objectName);
         go.transform.SetParent(canvas.transform, false);
 
         var rt = (RectTransform)go.transform;
@@ -57,19 +69,21 @@ public class ObjectInspectorEditor : Editor
         var inspector = go.AddComponent<ObjectInspector>();
         Build(inspector);
 
-        // Link the challenge form, Manager and camera now, so it's visible in the Inspector.
+        // Link the form, Manager and camera now, so it's visible in the Inspector.
         var so = new SerializedObject(inspector);
+        so.FindProperty("formId").stringValue = formId;
+        so.FindProperty("keepInAsteroidRing").boolValue = keepInAsteroidRing;
         so.FindProperty("isoCamera").objectReferenceValue = Object.FindAnyObjectByType<IsometricCamera>();
         so.FindProperty("manager").objectReferenceValue = Object.FindAnyObjectByType<Manager>();
         foreach (ObjectForm form in Object.FindObjectsByType<ObjectForm>(FindObjectsSortMode.None))
         {
-            if (form.formId == "challenge") { so.FindProperty("form").objectReferenceValue = form; break; }
+            if (form.formId == formId) { so.FindProperty("form").objectReferenceValue = form; break; }
         }
         so.ApplyModifiedProperties();
 
         if (so.FindProperty("form").objectReferenceValue == null)
-            Debug.LogWarning("Inspect panel created, but there's no challenge form in this scene yet. " +
-                             "Use Tools > Forms > Create Challenge Form In Scene, or Edit Information will be hidden.", inspector);
+            Debug.LogWarning(objectName + " created, but there's no form with Form Id '" + formId + "' in this scene yet. " +
+                             "Make the form first (Tools > Forms), or Edit Information will be hidden.", inspector);
 
         Selection.activeGameObject = go;
         EditorSceneManager.MarkSceneDirty(go.scene);

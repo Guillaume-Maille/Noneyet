@@ -10,7 +10,10 @@ using UnityEngine.EventSystems;
 // While placing, the game is in GameMode.Placing, so ClickToZoom leaves the mouse alone.
 // If a conversation starts while placing, placing is cancelled.
 //
-// On Asteroid Placed fires with the new asteroid, e.g. to open the "Identify the challenge" form.
+// On Asteroid Placed / On Partner Placed fire with the new object, e.g. to open its form.
+//
+// Allow Asteroids / Allow Partners switch each kind of placing on and off, so a PhaseController
+// can allow only asteroids in the challenges phase and only partners in the partners phase.
 //
 // MoveAsteroid(obj) / MoveObject(obj) pick up something already placed: it follows the mouse,
 // a click puts it down, and Escape or right-click puts it back where it was.
@@ -25,6 +28,13 @@ public class Manager : MonoBehaviour
     [SerializeField] GameObject newPartner;
     [SerializeField] GameObject newGap;
     [SerializeField] private GameObject creationGroup;
+    [Tooltip("Optional: an empty object to put placed partners under, to keep the Hierarchy tidy.")]
+    [SerializeField] private Transform partnerParent;
+    [Tooltip("Open the old creation menu after placing a partner. Turned off by Tools > Forms > Create Partner Form, " +
+             "because the partner form replaces it.")]
+    [SerializeField] private bool openCreationMenuAfterPartner = true;
+    [Tooltip("Fires with each new partner. Tools > Forms > Create Partner Form links the partner form here.")]
+    public UnityEvent<GameObject> onPartnerPlaced;
 
     [Header("Asteroids")]
     [Tooltip("One is picked at random each time. Give each a collider if you want click-to-zoom on it.")]
@@ -44,6 +54,12 @@ public class Manager : MonoBehaviour
     [SerializeField] private KeyCode keepPlacingKey = KeyCode.LeftShift;
     [Tooltip("Fires with each new asteroid. Tools > Forms > Create Challenge Form links the challenge form here.")]
     public UnityEvent<GameObject> onAsteroidPlaced;
+
+    [Header("What can be placed right now")]
+    [Tooltip("Turn off to stop asteroid placing (e.g. outside the challenges phase).")]
+    [SerializeField] private bool allowAsteroids = true;
+    [Tooltip("Turn off to stop partner placing, including the C key (e.g. during the challenges phase).")]
+    [SerializeField] private bool allowPartners = true;
 
     [Header("Mouse aiming")]
     [SerializeField] private Camera cam;
@@ -109,18 +125,33 @@ public class Manager : MonoBehaviour
 
     public void CloseCreateMenu()
     {
-        creationGroup.SetActive(false);
+        if (creationGroup != null) creationGroup.SetActive(false);
+    }
+
+    // Switch placing on or off. Handy in a PhaseController's On Enter events.
+    public void SetAsteroidsAllowed(bool allowed)
+    {
+        allowAsteroids = allowed;
+        if (!allowed && mode == PlacingMode.Asteroid) StopPlacing();
+    }
+
+    public void SetPartnersAllowed(bool allowed)
+    {
+        allowPartners = allowed;
+        if (!allowed && mode == PlacingMode.Partner) StopPlacing();
     }
 
     // Starts Partner placement (C key, or a button).
     public void PlacePartner()
     {
+        if (!allowPartners) return;
         BeginPlacing(PlacingMode.Partner);
     }
 
     // Starts asteroid placement. Hook this to your UI Button's OnClick.
     public void PlaceAsteroid()
     {
+        if (!allowAsteroids) return;
         if (asteroidPrefabs == null || asteroidPrefabs.Length == 0)
         {
             Debug.LogWarning("Manager: no asteroid prefabs assigned.", this);
@@ -185,18 +216,21 @@ public class Manager : MonoBehaviour
         }
 
         // Right-click closes the menu.
-        if (Input.GetKeyDown(KeyCode.Mouse1)) creationGroup.SetActive(false);
+        if (Input.GetKeyDown(KeyCode.Mouse1) && creationGroup != null) creationGroup.SetActive(false);
     }
 
     private void UpdatePlacing()
     {
+        // The click that started placing (e.g. on a button, or a dialogue choice) isn't the click that places.
+        if (GameState.ChangedThisFrame) return;
+
         // C switches to Partners, even while placing asteroids.
-        if (Input.GetKeyDown(KeyCode.C) && mode != PlacingMode.Partner) PlacePartner();
+        if (Input.GetKeyDown(KeyCode.C) && mode != PlacingMode.Partner && allowPartners) PlacePartner();
 
         // Right-click closes the menu and cancels placing.
         if (Input.GetKeyDown(KeyCode.Mouse1))
         {
-            creationGroup.SetActive(false);
+            if (creationGroup != null) creationGroup.SetActive(false);
             StopPlacing();
             return;
         }
@@ -221,7 +255,7 @@ public class Manager : MonoBehaviour
         if (GameState.Is(GameMode.InDialogue) || GameState.Is(GameMode.InForm)) return;
 
         ClearPlacing();
-        creationGroup.SetActive(false);
+        if (creationGroup != null) creationGroup.SetActive(false);
         mode = newMode;
         GameState.Set(GameMode.Placing);
     }
@@ -311,11 +345,14 @@ public class Manager : MonoBehaviour
 
     private void PlaceAndFinish(GameObject prefab)
     {
-        GameObject placed = Instantiate(prefab, placementPoint, Quaternion.identity);
+        GameObject placed = Instantiate(prefab, placementPoint, Quaternion.identity, partnerParent);
         SetPlacedLayer(placed);
 
-        creationGroup.SetActive(true);
+        if (openCreationMenuAfterPartner && creationGroup != null) creationGroup.SetActive(true);
         StopPlacing();
+
+        // E.g. opens the partner form for this partner.
+        if (prefab == newPartner) onPartnerPlaced.Invoke(placed);
     }
 
     // ---------------- Asteroids ----------------

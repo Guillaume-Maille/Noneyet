@@ -11,9 +11,9 @@ using UnityEngine;
 public class DialogueLineDrawer : PropertyDrawer
 {
     static readonly string[] Common   = { "type", "id", "speakerName", "portrait", "side", "text" };
-    static readonly string[] SayOnly  = { "goTo", "endAfter" };
+    static readonly string[] SayOnly  = { "goTo", "endAfter", "action" };
     static readonly string[] Choice   = { "choices" };
-    static readonly string[] Question = { "answerType", "placeholder", "required", "minLength", "goTo", "endAfter" };
+    static readonly string[] Question = { "answerType", "placeholder", "required", "minLength", "goTo", "endAfter", "action" };
 
     static IEnumerable<SerializedProperty> VisibleFields(SerializedProperty line)
     {

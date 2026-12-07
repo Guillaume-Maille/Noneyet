@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -25,6 +26,10 @@ public class DialogueManager : MonoBehaviour
     // Kept so other scripts (like DialogueTrigger) still work.
     // Same as GameState.Is(GameMode.InDialogue).
     public static bool IsDialogueOpen => GameState.Is(GameMode.InDialogue);
+
+    // Fires with a choice's or line's Action name (e.g. "start_partners").
+    // DialogueActions components listen to this and run their events.
+    public static event Action<string> ActionTriggered;
 
     [Header("The whole dialogue box (turned on and off)")]
     [SerializeField] private GameObject dialogueGroup;
@@ -150,7 +155,9 @@ public class DialogueManager : MonoBehaviour
                 break;
 
             case DialogueState.WaitingForInput:
-                GoNext(CurrentLine.goTo, CurrentLine.endAfter);
+                DialogueLine line = CurrentLine;
+                GoNext(line.goTo, line.endAfter);
+                TriggerAction(line.action);
                 break;
         }
     }
@@ -305,6 +312,9 @@ public class DialogueManager : MonoBehaviour
         DeselectUI();
         HideChoices();
         GoNext(choice.goTo, choice.endAfter);
+
+        // After moving on (or closing), so the action can e.g. start placing or open a form.
+        TriggerAction(choice.action);
     }
 
     private void HideChoices()
@@ -391,6 +401,7 @@ public class DialogueManager : MonoBehaviour
         DeselectUI();
         HideQuestion();
         GoNext(line.goTo, line.endAfter);
+        TriggerAction(line.action);
     }
 
     private void HideQuestion()
@@ -403,6 +414,11 @@ public class DialogueManager : MonoBehaviour
         if (answerErrorText == null) return;
         answerErrorText.text = message;
         answerErrorText.gameObject.SetActive(!string.IsNullOrEmpty(message));
+    }
+
+    private static void TriggerAction(string action)
+    {
+        if (!string.IsNullOrWhiteSpace(action)) ActionTriggered?.Invoke(action.Trim());
     }
 
     // ================= Input =================

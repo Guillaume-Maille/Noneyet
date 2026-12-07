@@ -26,6 +26,10 @@ public class DialogueChoice
 
     [Tooltip("End the conversation after picking this.")]
     public bool endAfter;
+
+    [Tooltip("Optional: a name like 'start_partners'. When this is picked, any DialogueActions component " +
+             "with that name runs its events (e.g. go to the next phase). Leave empty for none.")]
+    public string action;
 }
 
 // One line of dialogue. Which fields are shown in the Inspector depends on its type
@@ -67,6 +71,10 @@ public class DialogueLine
     public string goTo;
     [Tooltip("End the conversation after this line.")]
     public bool endAfter;
+
+    [Tooltip("Optional: a name like 'start_partners'. When the player moves on from this line, any DialogueActions " +
+             "component with that name runs its events. (Choice lines use the action on each choice instead.)")]
+    public string action;
 }
 
 // A full conversation you can create in the Project window:

@@ -12,16 +12,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
   m_Name: LarryTest
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  conversationId: 
+  recordAnswers: 1
   lines:
-  - speakerName: Larry
+  - id: 
+    type: 0
+    speakerName: Larry
     portrait: {fileID: 0}
     side: 0
     text: you are da real one, big ups
-  - speakerName: Larry
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
     portrait: {fileID: 0}
     side: 0
     text: BIG ASTEROIDS SHOWING UP
-  - speakerName: Larry
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
     portrait: {fileID: 0}
     side: 0
     text: DUCK
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: start_challenges
