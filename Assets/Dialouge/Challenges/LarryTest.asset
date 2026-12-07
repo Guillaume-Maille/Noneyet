@@ -20,7 +20,7 @@ MonoBehaviour:
     speakerName: Larry
     portrait: {fileID: 0}
     side: 0
-    text: you are da real one, big ups
+    text: Asteroids are coming! I can't see them from my computer!
     choices: []
     answerType: 0
     placeholder: Type your answer...
@@ -34,7 +34,7 @@ MonoBehaviour:
     speakerName: Larry
     portrait: {fileID: 0}
     side: 0
-    text: BIG ASTEROIDS SHOWING UP
+    text: 'I can''t see the asteroids from space station command! '
     choices: []
     answerType: 0
     placeholder: Type your answer...
@@ -48,7 +48,49 @@ MonoBehaviour:
     speakerName: Larry
     portrait: {fileID: 0}
     side: 0
-    text: DUCK
+    text: 'Help me identify what kind of asteroids there are, their severity, and a short description of it. '
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: 'Place the asteroids on the hologram table, so we know where they are '
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: This will help you later when you need to call nearby ships later to help you out!
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: 0}
+    side: 0
+    text: Good luck!
     choices: []
     answerType: 0
     placeholder: Type your answer...

@@ -43,7 +43,7 @@ public class PhaseController : MonoBehaviour
 
     /*void Update()
     {
-        Debug.LogWarning(stringphase)
+        Debug.LogWarning(string phase)
     }*/
 
     void Start()

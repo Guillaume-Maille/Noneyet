@@ -21,6 +21,9 @@ EditorBuildSettings:
     path: Assets/Scenes/3Intro.unity
     guid: e1d7b7c41d7e1f24996f1a64ac622c40
   - enabled: 1
+    path: Assets/Scenes/6ScenarioCustomer.unity
+    guid: 7c262c47b5c00fd4782933c7e37d58c7
+  - enabled: 1
     path: Assets/Scenes/4Challenges.unity
     guid: 6396a647aa9e36d469d272e50193894b
   - enabled: 1

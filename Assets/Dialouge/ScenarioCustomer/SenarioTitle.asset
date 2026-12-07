@@ -28,6 +28,7 @@ MonoBehaviour:
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: 
     type: 0
     speakerName: Larry
@@ -41,6 +42,7 @@ MonoBehaviour:
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: question_1
     type: 2
     speakerName: Larry
@@ -54,6 +56,7 @@ MonoBehaviour:
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: 
     type: 0
     speakerName: Larry
@@ -67,6 +70,7 @@ MonoBehaviour:
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: 
     type: 0
     speakerName: Larry
@@ -80,6 +84,7 @@ MonoBehaviour:
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: question_2
     type: 2
     speakerName: Larry
@@ -93,6 +98,7 @@ MonoBehaviour:
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: 
     type: 0
     speakerName: Larry
@@ -106,6 +112,7 @@ MonoBehaviour:
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: choice_1
     type: 1
     speakerName: Larry
@@ -117,42 +124,50 @@ MonoBehaviour:
       value: 
       goTo: 
       endAfter: 0
+      action: 
     - text: In the process of
       value: 
       goTo: 
       endAfter: 0
+      action: 
     - text: We're almost done
       value: 
       goTo: 
       endAfter: 0
+      action: 
     answerType: 0
     placeholder: scenario title
     required: 1
     minLength: 0
     goTo: 
     endAfter: 0
+    action: 
   - id: 
     type: 0
     speakerName: Larry
     portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
     side: 0
-    text: "\u201CAha, you can also take a more direct approach\u2026\u201D"
+    text: "Aha, you can also take a more direct approach\u2026"
     choices:
     - text: We have not began yet
       value: 
       goTo: 
       endAfter: 0
+      action: 
     - text: In the process of
       value: 
       goTo: 
       endAfter: 0
+      action: 
     - text: We're almost done
       value: 
       goTo: 
       endAfter: 0
+      action: 
     answerType: 0
     placeholder: scenario title
     required: 1
     minLength: 0
     goTo: 
     endAfter: 1
+    action: 

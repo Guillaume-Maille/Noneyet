@@ -15,6 +15,20 @@ MonoBehaviour:
   conversationId: challenges_done
   recordAnswers: 1
   lines:
+  - id: 
+    type: 0
+    speakerName: LARRY
+    portrait: {fileID: 0}
+    side: 0
+    text: Do you see any more asteroids/challenges?
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
   - id: more_challenges
     type: 1
     speakerName: LARRY
@@ -26,8 +40,8 @@ MonoBehaviour:
       value: more
       goTo: 
       endAfter: 1
-      action: 
-    - text: That's all
+      action: challenges
+    - text: No. That's all
       value: done
       goTo: know_partners
       endAfter: 0
@@ -53,9 +67,9 @@ MonoBehaviour:
       action: 
     - text: Affirmative
       value: yes
-      goTo: 
-      endAfter: 1
-      action: start_partners
+      goTo: yes_partners
+      endAfter: 0
+      action: 
     answerType: 0
     placeholder: Type your answer...
     required: 1
@@ -69,6 +83,20 @@ MonoBehaviour:
     portrait: {fileID: 0}
     side: 0
     text: That's alright. Partners can also be people or companies you'd like to work with in the future. Let's add some!
+    choices: []
+    answerType: 0
+    placeholder: Type your answer...
+    required: 1
+    minLength: 0
+    goTo: 
+    endAfter: 1
+    action: start_partners
+  - id: yes_partners
+    type: 0
+    speakerName: LARRY
+    portrait: {fileID: 0}
+    side: 0
+    text: Awesome, let's call for help to deal with those asteroids!
     choices: []
     answerType: 0
     placeholder: Type your answer...

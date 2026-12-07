@@ -2,6 +2,8 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
 
 // The "inspect" panel: appears when the camera zooms in on an object that has been
 // filled in with an ObjectForm (e.g. an asteroid with its challenge). It's built around
@@ -59,6 +61,11 @@ public class ObjectInspector : MonoBehaviour
     [SerializeField] private Button editButton;
     [SerializeField] private Button moveButton;
 
+    [Header("Events")]
+
+    public UnityEvent OnAppear;
+    public UnityEvent onCancelled;
+
     private InspectState state = InspectState.Hidden;
     private ObjectFormData target;
     private GameObject objectBeingMoved;
@@ -96,6 +103,7 @@ public class ObjectInspector : MonoBehaviour
         if (isoCamera != null) isoCamera.FocusChanged += OnFocusChanged;
         if (manager != null) manager.MoveFinished += OnMoveFinished;
         GameState.Changed += OnGameModeChanged;
+        OnAppear.Invoke();
     }
 
     void OnDisable()
@@ -103,6 +111,7 @@ public class ObjectInspector : MonoBehaviour
         if (isoCamera != null) isoCamera.FocusChanged -= OnFocusChanged;
         if (manager != null) manager.MoveFinished -= OnMoveFinished;
         GameState.Changed -= OnGameModeChanged;
+        onCancelled.Invoke();
     }
 
     // ================= Reacting to the game =================
