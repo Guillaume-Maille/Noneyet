@@ -9,7 +9,7 @@ public class NextScene : MonoBehaviour
     {
         if (Input.GetMouseButtonDown(0))
         {
-            SceneManager.LoadScene("6ScenarioCustomer");
+            SceneManager.LoadScene("4OrgName");
         }
     }
 }
