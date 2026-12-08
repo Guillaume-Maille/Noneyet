@@ -67,7 +67,9 @@ public class DialogueManager : MonoBehaviour
 
     [Header("Events")]
     public UnityEvent onDialogueStart;
-    public UnityEvent onDialogueEnd;
+
+    public UnityEvent onCurrentDialogueEnd;
+    public UnityEvent onAllDialogueEnd;
 
     private DialogueState state = DialogueState.Closed;
     private DialogueData currentDialogue;
@@ -119,7 +121,7 @@ public class DialogueManager : MonoBehaviour
         ShowLine(0);
     }
 
-    public void EndDialogue()
+        public void EndCurrentDialogue()
     {
         if (state == DialogueState.Closed) return;
 
@@ -134,7 +136,25 @@ public class DialogueManager : MonoBehaviour
         currentDialogue = null;
 
         if (GameState.Is(GameMode.InDialogue)) GameState.Set(GameMode.Exploring);
-        onDialogueEnd.Invoke();
+        onCurrentDialogueEnd.Invoke();
+    }
+
+    public void EndAllDialogue()
+    {
+        if (state == DialogueState.Closed) return;
+
+        if (typingRoutine != null) StopCoroutine(typingRoutine);
+        typingRoutine = null;
+
+        HideChoices();
+        HideQuestion();
+
+        state = DialogueState.Closed;
+        dialogueGroup.SetActive(false);
+        currentDialogue = null;
+
+        if (GameState.Is(GameMode.InDialogue)) GameState.Set(GameMode.Exploring);
+        onAllDialogueEnd.Invoke();
     }
 
     // ================= Moving through lines =================
@@ -142,11 +162,11 @@ public class DialogueManager : MonoBehaviour
     // Hook this to a "Next" button too, if you want one
     public void ContinueDialogue()
     {
+        
         if (state != DialogueState.Typing && state != DialogueState.WaitingForInput) return;
 
         if (!UseThisFrame()) return;
         DeselectUI();
-
         switch (state)
         {
             case DialogueState.Typing:
@@ -156,10 +176,10 @@ public class DialogueManager : MonoBehaviour
 
             case DialogueState.WaitingForInput:
                 DialogueLine line = CurrentLine;
-                GoNext(line.goTo, line.endAfter);
-                TriggerAction(line.action);
+                Advance(line.goTo, line.endAfter, line.action);
                 break;
         }
+        
     }
 
     // Goes to the line called goTo, or the next one if goTo is empty, or ends the conversation.
@@ -167,7 +187,7 @@ public class DialogueManager : MonoBehaviour
     {
         if (endAfter)
         {
-            EndDialogue();
+            EndAllDialogue();
             return;
         }
 
@@ -180,7 +200,7 @@ public class DialogueManager : MonoBehaviour
             else Debug.LogWarning("Dialogue '" + currentDialogue.Id + "': no line with id '" + goTo + "'. Going to the next line instead.", currentDialogue);
         }
 
-        if (next >= currentDialogue.lines.Length) EndDialogue();
+        if (next >= currentDialogue.lines.Length) EndAllDialogue();
         else ShowLine(next);
     }
 
@@ -212,6 +232,17 @@ public class DialogueManager : MonoBehaviour
             activePortrait.sprite = line.portrait;
             activePortrait.gameObject.SetActive(line.portrait != null);
         }
+    }
+
+    // One place that moves on from a line, choice or answer.
+    private void Advance(string goTo, bool endAfter, string action)
+    {
+        GoNext(goTo, endAfter);   // may close the box (state -> Closed, fires onCurrentDialogueEnd)
+        TriggerAction(action);    // may start the next conversation (state -> Typing)
+
+        // Still closed? Then nothing followed, and the whole chain is finished.
+        if (state == DialogueState.Closed)
+            onAllDialogueEnd.Invoke();
     }
 
     // ================= Typing =================
@@ -311,10 +342,9 @@ public class DialogueManager : MonoBehaviour
 
         DeselectUI();
         HideChoices();
-        GoNext(choice.goTo, choice.endAfter);
 
         // After moving on (or closing), so the action can e.g. start placing or open a form.
-        TriggerAction(choice.action);
+        Advance(line.goTo, line.endAfter, line.action);
     }
 
     private void HideChoices()
@@ -400,8 +430,7 @@ public class DialogueManager : MonoBehaviour
         answerInput.DeactivateInputField();
         DeselectUI();
         HideQuestion();
-        GoNext(line.goTo, line.endAfter);
-        TriggerAction(line.action);
+        Advance(line.goTo, line.endAfter, line.action);
     }
 
     private void HideQuestion()

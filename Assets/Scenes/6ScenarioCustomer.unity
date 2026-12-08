@@ -532,7 +532,10 @@ MonoBehaviour:
   onDialogueStart:
     m_PersistentCalls:
       m_Calls: []
-  onDialogueEnd:
+  onCurrentDialogueEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  onAllDialogueEnd:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 253365835}
