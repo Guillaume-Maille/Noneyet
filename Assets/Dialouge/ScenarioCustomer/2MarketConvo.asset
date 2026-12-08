@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
+  m_Name: 2MarketConvo
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  conversationId: 2MarketConvo
+  recordAnswers: 1
+  lines:
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: 'Hold on while I load up the route planner... '
+    choices: []
+    answerType: 0
+    placeholder: 
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: question_2
+    type: 2
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: Where do you have to take the fleet?
+    choices: []
+    answerType: 0
+    placeholder: Describe your market domain/sector
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: Sweet, I know that planet
+    choices: []
+    answerType: 0
+    placeholder: Describe your market domain
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: EnableCustomerPanel
+  - id: question_4
+    type: 2
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: What are the characteristics of the people you need on this planet?
+    choices: []
+    answerType: 0
+    placeholder: Describe your target audience
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: I know where you could go
+    choices: []
+    answerType: 0
+    placeholder: Describe your market domain
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: EnableMarketSpot
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: You should try this spot.
+    choices: []
+    answerType: 0
+    placeholder: Describe your market domain
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: EnableCustomerNeeds
+  - id: question_8
+    type: 2
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: Just to be sure. What do the people want from your fleet here?
+    choices: []
+    answerType: 0
+    placeholder: 'What are the needs of the customer or end users '
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: 'Yep that sounds like them. '
+    choices: []
+    answerType: 0
+    placeholder: Describe your market domain
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 0
+    action: 
+  - id: 
+    type: 0
+    speakerName: Larry
+    portrait: {fileID: -6265054668056534801, guid: ce49a8672ead0c7478a383c924086eea, type: 3}
+    side: 0
+    text: "This is it, you\u2019re going. All you have to do is set the course and take sail. I wish you the best of luck, again."
+    choices: []
+    answerType: 0
+    placeholder: Describe your market domain
+    required: 0
+    minLength: 0
+    goTo: 
+    endAfter: 1
+    action: SceneEnd

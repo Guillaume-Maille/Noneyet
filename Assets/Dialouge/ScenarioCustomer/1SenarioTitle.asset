@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f6064abfdb79d314d87eb27a7e4e556c, type: 3}
-  m_Name: SenarioTitle
+  m_Name: 1SenarioTitle
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
   conversationId: 
   recordAnswers: 1
@@ -169,5 +169,5 @@ MonoBehaviour:
     required: 1
     minLength: 0
     goTo: 
-    endAfter: 1
-    action: 
+    endAfter: 0
+    action: BeginMarketDialouge
