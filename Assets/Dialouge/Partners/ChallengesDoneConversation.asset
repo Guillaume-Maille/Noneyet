@@ -40,7 +40,7 @@ MonoBehaviour:
       value: more
       goTo: 
       endAfter: 1
-      action: challenges
+      action: start_challenges
     - text: No. That's all
       value: done
       goTo: know_partners
