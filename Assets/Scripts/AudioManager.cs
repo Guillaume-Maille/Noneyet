@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class AudioManager : MonoBehaviour
 {
-    [SerializeField] private Sound[] sounds;
+    [SerializeField] public Sound[] sounds;
 
     public static AudioManager instance;
 
@@ -29,6 +29,8 @@ public class AudioManager : MonoBehaviour
             s.source.pitch = s.pitch;
             s.source.loop = s.loop;
             s.source.playOnAwake = s.playOnAwake;
+            if (s.playOnAwake)
+                s.source.Play();
         }
     }
 
@@ -57,32 +59,5 @@ public class AudioManager : MonoBehaviour
 
         s.source.Stop();
     }
-
-    public void PlayMusic(string name)
-    {
-        Sound s = Array.Find(sounds, sound => sound.name == name);
-
-        if (s == null)
-        {
-            print("Sound:" + name + "not found.");
-            return;
-        }
-
-        s.source.Play();
-    }
-
-    public void StopMusic(string name)
-    {
-        Sound s = Array.Find(sounds, sound => sound.name == name);
-
-        if (s == null)
-        {
-            print("Sound:" + name + "not found.");
-            return;
-        }
-
-        s.source.Stop();
-    }
-
 
 }

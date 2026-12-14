@@ -17,6 +17,8 @@ public class Sound
 
     public float pitch;
 
+    [Range(0.1f, 4f)]
+
     public bool loop;
 
     public bool playOnAwake;
